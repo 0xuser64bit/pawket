@@ -19,6 +19,7 @@ import {
 import { DressUp } from "@/components/landing/dress-up";
 import { HeroWindow } from "@/components/landing/hero-window";
 import { LiveStrip } from "@/components/landing/live-strip";
+import { PostcardSign, Postmark } from "@/components/landing/postcard";
 import { SectionMark } from "@/components/landing/section-mark";
 import { DecorArt } from "@/components/home/decor-art";
 import { FrameArt } from "@/components/market/frame-art";
@@ -596,24 +597,16 @@ export default function LandingPage() {
       <footer className="pk-band pk-landing__foot">
         <div className="pk-postcard">
           <div className="pk-postcard__front">
-            <span className="pk-postcard__postmark" aria-hidden="true">
-              <Icon name="paw" size={30} />
-              <span>from the room</span>
-            </span>
+            <Postmark />
             <div className="pk-postcard__note">
               <p className="pk-postcard__kicker">P.S. from the room</p>
               <h2 className="display-s">The lights are low. The window stays open.</h2>
-              <p className="body-sm pk-muted">
+              <p className="body pk-muted">
                 No wallet to begin. A name, a coat and a few minutes a day are enough to make them
                 yours in this browser.
               </p>
             </div>
-            <div className="pk-postcard__prints" aria-hidden="true">
-              <PawArt form="cat" />
-              <PawArt form="dog" />
-              <PawArt form="bun" />
-            </div>
-            <Mark href="/" size={24} type={17} className="pk-postcard__mark" />
+            <PostcardSign />
           </div>
           <div className="pk-postcard__back">
             <nav className="pk-postcard__nav" aria-label="Footer">
@@ -633,17 +626,25 @@ export default function LandingPage() {
               </div>
             </nav>
             <div className="pk-postcard__fine">
-              <span className="pk-postcard__controls">
-                <ThemeButton />
+              <div className="pk-postcard__controls">
+                <span className="pk-postcard__theme">
+                  <ThemeButton />
+                  <span className="pk-postcard__theme-name" aria-hidden="true">Room</span>
+                </span>
                 <NetworkBadge />
-              </span>
-              <p className="body-sm pk-faint">
-                Pawket is a game you play in this browser. The pet you adopt is saved here, and
-                clearing this browser&apos;s data removes local pets and progress. Keeping a pet on Solana
-                starts a separate record for care from then on; local progress is not imported. A
-                guild&apos;s coin is optional, never touches a pet, and is promised no value by anyone.
-                Write to us at <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>.
-              </p>
+              </div>
+              <div className="pk-postcard__smallprint body-sm">
+                <p>
+                  Pawket is a game you play in this browser. The pet you adopt is saved here, and
+                  clearing this browser&apos;s data removes local pets and progress. Keeping a pet on
+                  Solana starts a separate record for care from then on; local progress is not
+                  imported.
+                </p>
+                <p>
+                  A guild&apos;s coin is optional, never touches a pet, and is promised no value by
+                  anyone. Write to us at <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>.
+                </p>
+              </div>
             </div>
           </div>
         </div>

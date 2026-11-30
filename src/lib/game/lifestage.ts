@@ -36,15 +36,25 @@ function stageIndex(days: number): number {
 }
 
 /**
+ * Whole days since adoption, 0 on the day they came home. A clock that runs
+ * behind the adoption date counts as day 0; a date that cannot be read
+ * returns null.
+ */
+export function daysSinceAdoption(createdAt: string, now: Date): number | null {
+  const at = Date.parse(createdAt);
+  if (!Number.isFinite(at)) return null;
+  return Math.max(0, Math.floor((now.getTime() - at) / DAY_MS));
+}
+
+/**
  * Derives a pet's life stage and day count from its adoption date. The same
  * derivation runs for a local pet's `createdAt` and a chain pet's birth
  * timestamp mapped into `createdAt`; nothing is stored, and nothing here can
  * reach a vital, XP or a score.
  */
 export function lifeStageView(createdAt: string, now: Date = new Date()): LifeStageView | null {
-  const at = Date.parse(createdAt);
-  if (!Number.isFinite(at)) return null;
-  const days = Math.max(0, Math.floor((now.getTime() - at) / DAY_MS));
+  const days = daysSinceAdoption(createdAt, now);
+  if (days === null) return null;
   const index = stageIndex(days);
   const next = index + 1 < LIFE_STAGES.length ? LIFE_STAGES[index + 1] : null;
   return {

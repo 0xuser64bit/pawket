@@ -42,6 +42,7 @@ it("can carry nothing that names a player: every property is one of a few fixed 
     { name: "send_outcome", kind: "coin", outcome: "needs-wallet" },
     { name: "device_link_failed", reason: "webview" },
     { name: "round_finished", where: "solana", game: "pairs" },
+    { name: "round_shared", game: "hop" },
   ];
   for (const event of events) {
     record(event);

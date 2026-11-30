@@ -8,7 +8,9 @@ import { PawGlyph } from "@/components/pk/art";
 import { PetArt, type PetForm, type PetPaint } from "@/components/pk/pet-art";
 import { DAYLIGHT, type Tone } from "@/components/room3d/palette";
 import { PERSONALITY_LABEL, SPECIES_LABEL, petLook } from "@/lib/game/appearance";
+import { PetSpecies } from "@/lib/game/enums";
 import { calculateLevelFromXp } from "@/lib/game/math";
+import type { ScoreCardInput } from "@/lib/play/share";
 import { projectGuestPet } from "@/lib/guest/pet";
 import { toCompanionRecord, type ChainGuild, type PetOnChain } from "@/lib/solana/accounts";
 import { iconPath } from "@/components/pk/icon";
@@ -314,8 +316,66 @@ export async function keepsakeCard(onChain: PetOnChain, cluster: string): Promis
   );
 }
 
-const CREST_TONE: Record<(typeof CREST_COLOURS)[number]["id"], [Tone, Tone]> = {
-  bloom: ["bloom", "ink-inverse"],
+const SPECIES_LOOK: Record<PetSpecies, Look> = {
+  [PetSpecies.LunaCat]: SPECIES_LOOKS[0],
+  [PetSpecies.MossPup]: SPECIES_LOOKS[1],
+  [PetSpecies.CloudBun]: SPECIES_LOOKS[2],
+};
+
+/**
+ * A shareable card for one finished daily round: the game, the score in its
+ * own words, the pet and the UTC day — and the promise the playground keeps,
+ * that the round was the same for everyone. Drawn only from validated inputs;
+ * the server reads nothing to make it.
+ */
+export async function scoreCard(card: ScoreCardInput): Promise<ImageResponse> {
+  const look = { ...SPECIES_LOOK[card.species], feeling: "happy" as const };
+  const score = card.game.unit(card.score);
+  return new ImageResponse(
+    (
+      <div style={{ display: "flex", width: "100%", height: "100%", alignItems: "center", justifyContent: "center", background: SKY[look.form], fontFamily: "Hanken Grotesk", color: DAYLIGHT.edge }}>
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: 56,
+            width: 1064,
+            height: 486,
+            padding: "40px 64px",
+            background: DAYLIGHT.surface,
+            border: `8px solid ${DAYLIGHT.edge}`,
+            borderRadius: 48,
+            boxShadow: `14px 14px 0 ${DAYLIGHT.edge}`,
+          }}
+        >
+          <Pocket look={look} size={300} />
+          <div style={{ display: "flex", flexDirection: "column", width: 600 }}>
+            <div style={{ fontSize: 26, letterSpacing: 3, color: DAYLIGHT["trim-cloth"] }}>
+              {`TODAY'S ${card.game.name.toUpperCase()} · ${card.day}`}
+            </div>
+            <div style={{ fontFamily: "Fraunces", fontSize: score.length <= 8 ? 96 : 72, lineHeight: 1.05, marginTop: 18 }}>
+              {score}
+            </div>
+            <div style={{ fontSize: 30, color: DAYLIGHT["trim-cloth"], marginTop: 16 }}>
+              {`With ${card.name}. The same round for everyone today.`}
+            </div>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginTop: "auto", paddingTop: 18, borderTop: `3px dashed ${DAYLIGHT["trim-cloth"]}` }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={pawImage(34)} width={34} height={34} alt="" />
+                <div style={{ fontFamily: "Fraunces", fontSize: 26 }}>Pawket playground</div>
+              </div>
+              <div style={{ fontSize: 18, letterSpacing: 1.5, color: DAYLIGHT["trim-cloth"] }}>PAWKET.WORLD</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    ),
+    { ...WIDE, fonts: await brandFonts() },
+  );
+}
+
+const CREST_TONE: Record<(typeof CREST_COLOURS)[number]["id"], [Tone, Tone]> = {  bloom: ["bloom", "ink-inverse"],
   pool: ["pool", "on-sun"],
   sprout: ["sprout", "on-sun"],
   sun: ["sun", "on-sun"],

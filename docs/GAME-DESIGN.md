@@ -63,7 +63,7 @@ does not already grant.
 2. Care as needed → XP + Passport entries; each action has its own cooldown.
 3. Finish one playground round → +25 XP once per pet per UTC day. The care checklist grants no extra reward.
 4. Streak: consecutive-active-days counter (timezone-safe: UTC day boundaries, inject `now`); streak break is forgiving copy ("Come back anytime — no penalties").
-5. Share a playground score as text and a link, or use Home's Photo tool to
+5. Share a playground score as a drawn card with the link, or use Home's Photo tool to
    capture the room with the selected frame. A new level is announced after care.
 
 ## Playground

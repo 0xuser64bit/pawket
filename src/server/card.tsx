@@ -323,6 +323,53 @@ const SPECIES_LOOK: Record<PetSpecies, Look> = {
 };
 
 /**
+ * A live badge for a pet kept on Solana: its portrait, level, care count and
+ * best run, read from the record at draw time. Small enough to sit on a page
+ * of the owner's own, and honest about being a snapshot: it is drawn from a
+ * read, never from a promise of the future.
+ */
+export async function petBadge(onChain: PetOnChain): Promise<ImageResponse> {
+  const { pet, passport } = onChain;
+  const look = { ...lookOf(onChain), feeling: "happy" as const };
+  const name = pet.name;
+  return new ImageResponse(
+    (
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          width: "100%",
+          height: "100%",
+          padding: "34px 40px",
+          gap: 44,
+          background: SKY[look.form],
+          border: `8px solid ${DAYLIGHT.edge}`,
+          borderRadius: 48,
+          fontFamily: "Hanken Grotesk",
+          color: DAYLIGHT.edge,
+        }}
+      >
+        <Pocket look={look} size={288} />
+        <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", height: 288, width: 380 }}>
+          <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+            <div style={{ fontFamily: "Fraunces", fontSize: nameSize(name, [72, 56, 44]), lineHeight: 1.05 }}>{name}</div>
+            <div style={{ fontSize: 30, color: DAYLIGHT["trim-cloth"] }}>
+              {`Level ${calculateLevelFromXp(pet.xp)} · ${passport.careCount} ${passport.careCount === 1 ? "care" : "cares"} · best run ${passport.bestStreak} ${passport.bestStreak === 1 ? "day" : "days"}`}
+            </div>
+          </div>
+          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={pawImage(30)} width={30} height={30} alt="" />
+            <div style={{ fontSize: 21, letterSpacing: 2, color: DAYLIGHT["trim-cloth"] }}>KEPT ON SOLANA · PAWKET</div>
+          </div>
+        </div>
+      </div>
+    ),
+    { width: 800, height: 420, fonts: await brandFonts() },
+  );
+}
+
+/**
  * A shareable card for one finished daily round: the game, the score in its
  * own words, the pet and the UTC day — and the promise the playground keeps,
  * that the round was the same for everyone. Drawn only from validated inputs;
@@ -375,7 +422,8 @@ export async function scoreCard(card: ScoreCardInput): Promise<ImageResponse> {
   );
 }
 
-const CREST_TONE: Record<(typeof CREST_COLOURS)[number]["id"], [Tone, Tone]> = {  bloom: ["bloom", "ink-inverse"],
+const CREST_TONE: Record<(typeof CREST_COLOURS)[number]["id"], [Tone, Tone]> = {
+  bloom: ["bloom", "ink-inverse"],
   pool: ["pool", "on-sun"],
   sprout: ["sprout", "on-sun"],
   sun: ["sun", "on-sun"],

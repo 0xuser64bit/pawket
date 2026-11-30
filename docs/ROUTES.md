@@ -56,6 +56,7 @@ is not permission to skip the shared send path.
 | GET | `/api/actions/icon` | Action image, optionally for `?pet=` |
 | GET / POST | `/api/keepsake/[pet]` | Live metadata / owner-only creation preparation |
 | GET | `/api/keepsake/[pet]/card` | Portrait and record-derived card image |
+| GET | `/api/pet/[pet]/badge` | Live badge image (portrait, level, cares, best run) for a pet kept on Solana, for embedding on other pages |
 | GET | `/api/play/card` | A shareable card for one finished daily round, drawn only from the round's own parameters |
 | GET | `/api/keepsake/collection` | Collection metadata |
 | GET | `/api/coins/[slug]/quote` | Curve or verified DAMM v2 quote plus a short-lived server token |

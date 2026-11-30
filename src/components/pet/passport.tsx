@@ -35,6 +35,7 @@ export function Passport({
   guild = null,
   guestbook = null,
   gatherings = 0,
+  badge = null,
 }: {
   gatherings?: number;
   onChain: PetOnChain;
@@ -43,6 +44,7 @@ export function Passport({
   now: Date;
   keepsake: Keepsake | null;
   canKeep: boolean;
+  badge?: string | null;
 }) {
   const { pet, passport } = onChain;
   const record = toCompanionRecord(onChain);
@@ -192,6 +194,13 @@ export function Passport({
                   <div className="pk-receipt__row">
                     <span className="pk-receipt__k">Events</span>
                     <span className="pk-receipt__v">{passport.eventCount}</span>
+                  </div>
+                  <div className="pk-receipt__rule" />
+                  <div className="pk-receipt__row" style={{ flexDirection: "column", alignItems: "stretch", gap: "var(--space-2)" }}>
+                    <span className="pk-receipt__k">A live badge, for a page of yours</span>
+                    <span className="pk-receipt__v" style={{ textAlign: "left", overflowWrap: "anywhere" }}>
+                      {badge}
+                    </span>
                   </div>
                 </div>
                 <p className="body-sm pk-muted">

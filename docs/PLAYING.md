@@ -33,6 +33,10 @@ The room's title line counts your days together, one at a time. On their
 record page, that count grows into a stage — Brand new, Settling in,
 Homegrown, Rooted, an Old friend — read from the day they came home.
 
+Come back after a few hours away and they meet you at the door with a word
+about what they got up to while you were out — a story in their temperament's
+voice, and only that. It changes nothing on the record.
+
 - **Say** plays an emote; tap your pet for a boop.
 - **Decor** changes the room's things. Most are free; some come with a Market room.
 - **Photo** captures the room with a pose and frame when it is ready.

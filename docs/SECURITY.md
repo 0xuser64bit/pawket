@@ -240,14 +240,23 @@ are off; phone transfers exclude WebView storage. See `ANDROID.md`.
   through the test runtime; its required `log` feature is not enabled. Review
   these findings when upgrading the upstream runtime, rather than suppressing
   the advisories or replacing crypto dependencies independently.
-- `.cargo/audit.toml` accepts one constant-time advisory,
+- `.cargo/audit.toml` accepts two advisories.
   [RUSTSEC-2026-0387](https://rustsec.org/advisories/RUSTSEC-2026-0387.html)
-  (`crypto-bigint` 0.5.5). It arrives only through LiteSVM's runtime, a
+  (`crypto-bigint` 0.5.5) arrives only through LiteSVM's runtime, a
   dev-dependency, and is not in the program's build graph (`cargo tree -i
   crypto-bigint -e normal -p pawket` prints nothing). Test keys hold no
   secrets. Its fix (0.7) needs `k256` 0.14, which no Agave release had
-  adopted as of 4.3.2 (checked 25 October 2026). Remove the entry once one
+  adopted as of 4.3.2 (checked 25 October 2026); remove the entry once one
   does. `ctutils` took its fix (0.4.5) for RUSTSEC-2026-0385.
+  [RUSTSEC-2026-0620](https://rustsec.org/advisories/RUSTSEC-2026-0620.html)
+  (`curve25519-dalek` 4.1.3) affects only the AVX-512 backend, which this
+  workspace cannot select: 4.x enables it only when built with nightly on an
+  x86_64 host whose CPU has `avx512ifma` and `avx512vl`, while the workspace
+  pins stable 1.89 and the program builds for SBF. The crate arrives through
+  Solana's `solana-address` 2.8 and `ed25519-dalek` 2.2; the latter requires
+  `curve25519-dalek` ^4, and the fixed 5.1.0 only enters with `ed25519-dalek`
+  3, which the Solana SDK has not adopted as of 3.1.14. Remove the entry when
+  that path moves. Checked 30 November 2026.
 
 ## Verification and incident handling
 

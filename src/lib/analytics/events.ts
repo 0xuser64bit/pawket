@@ -15,6 +15,8 @@ export type PawketEvent =
   | { name: "pet_adopted" }
   | { name: "care_saved"; where: Where; action: CareKey }
   | { name: "round_finished"; where: Where; game: GameId }
+  | { name: "round_shared"; game: GameId }
+  | { name: "photo_taken" }
   | { name: "home_opened"; petAge: Days; sinceCare: Days | "never" }
   | { name: "keep_started" }
   | { name: "keep_blocked"; reason: "no-wallet" | "needs-wallet" | "name-taken" }

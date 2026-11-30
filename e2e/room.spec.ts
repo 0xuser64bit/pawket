@@ -112,6 +112,7 @@ test("back after hours away, the pet greets you once, and its record is untouche
   await expect(page.getByRole("status").filter({ hasText: "You are back. Pepper missed you, and bounces to say so." })).toBeAttached();
   await expect(page.getByText("Pepper missed you", { exact: true })).toBeVisible();
   await expect(page.getByText(/^Back after 9 hours\. Pepper is /)).toBeVisible();
+  await expect(page.getByText(/While you were out, Pepper inspected every corner and settled by the window\.$/)).toBeVisible();
   expect(await page.evaluate(() => localStorage.getItem("pawket.pets.v1"))).toBe(record);
 
   await page.reload();

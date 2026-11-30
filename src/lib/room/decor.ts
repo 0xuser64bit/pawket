@@ -62,6 +62,8 @@ export const DECOR: readonly DecorPiece[] = [
 ];
 
 export const AUTUMN: ReadonlySet<number> = new Set([8, 9, 10]);
+/** December through February: the months snow may drift past the window. */
+export const WINTER: ReadonlySet<number> = new Set([11, 0, 1]);
 
 export function isNewDecor(piece: DecorPiece, now: Date): boolean {
   return piece.since !== undefined && now.getTime() - Date.parse(piece.since) < 30 * 86_400_000;

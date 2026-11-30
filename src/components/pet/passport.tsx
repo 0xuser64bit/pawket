@@ -11,6 +11,7 @@ import {
   petLook,
 } from "@/lib/game/appearance";
 import { projectGuestPet, streakAsOf } from "@/lib/guest/pet";
+import { lifeStageView } from "@/lib/game/lifestage";
 import { toCompanionRecord, type ChainGuestbook, type ChainGuild, type PetOnChain } from "@/lib/solana/accounts";
 import { GuildCrest } from "@/components/guilds/guild-crest";
 import { NavLink as Link } from "@/components/pk/nav-link";
@@ -34,6 +35,7 @@ export function Passport({
   guild = null,
   guestbook = null,
   gatherings = 0,
+  badge = null,
 }: {
   gatherings?: number;
   onChain: PetOnChain;
@@ -42,12 +44,14 @@ export function Passport({
   now: Date;
   keepsake: Keepsake | null;
   canKeep: boolean;
+  badge?: string | null;
 }) {
   const { pet, passport } = onChain;
   const record = toCompanionRecord(onChain);
   const projected = projectGuestPet(record, now);
   const streak = streakAsOf(record.streak, now);
   const worn = findWearable(record.wearing);
+  const life = lifeStageView(record.createdAt, now);
   const cluster = getPublicEnv().solanaCluster;
   const history = [...record.careLog].reverse();
 
@@ -75,10 +79,12 @@ export function Passport({
               </h1>
               <p className="body-sm pk-muted" style={{ marginTop: "var(--space-1)" }}>
                 {SPECIES_LABEL[pet.species]} · {PERSONALITY_LABEL[pet.personality]} · adopted {formatUtcDate(record.createdAt)}
+                {life ? ` · Day ${life.dayCount} together` : ""}
               </p>
             </div>
             <Row gap={2} wrap>
               <Chip label="On Solana" tone="pool" icon="check" />
+              {life ? <span title={life.stage.says}><Chip label={life.stage.label} tone="sprout" icon="home" /></span> : null}
               {worn ? <Chip label={worn.name} icon={worn.icon} /> : null}
             </Row>
             {guild ? (
@@ -188,6 +194,13 @@ export function Passport({
                   <div className="pk-receipt__row">
                     <span className="pk-receipt__k">Events</span>
                     <span className="pk-receipt__v">{passport.eventCount}</span>
+                  </div>
+                  <div className="pk-receipt__rule" />
+                  <div className="pk-receipt__row" style={{ flexDirection: "column", alignItems: "stretch", gap: "var(--space-2)" }}>
+                    <span className="pk-receipt__k">A live badge, for a page of yours</span>
+                    <span className="pk-receipt__v" style={{ textAlign: "left", overflowWrap: "anywhere" }}>
+                      {badge}
+                    </span>
                   </div>
                 </div>
                 <p className="body-sm pk-muted">

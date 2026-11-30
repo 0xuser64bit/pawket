@@ -51,6 +51,7 @@ import {
   suggestCare,
 } from "@/lib/game/appearance";
 import { CareActionType, type PetMood } from "@/lib/game/enums";
+import { lifeStageView } from "@/lib/game/lifestage";
 import { calculateLevelFromXp } from "@/lib/game/math";
 import {
   applyGuestCare,
@@ -68,6 +69,7 @@ import { describeLook } from "@/lib/player/look";
 import { usePlayerProfile } from "@/lib/player/profile";
 import { usePlayerLook } from "@/lib/player/use-player-look";
 import { CARE_MOMENT, type PhotoPose, type RoomCue } from "@/lib/room/moments";
+import { idleNote } from "@/lib/room/idle";
 import { getCareInstruction } from "@/lib/solana/instructions";
 import { usePawketSend } from "@/lib/solana/use-send";
 import { record, recordHomeOpened } from "@/lib/analytics/events";
@@ -118,11 +120,12 @@ export function HomeScreen() {
     if (away < AWAY_MS) return;
     rememberGreeting(pet.id, now);
     setCue({ moment: "hello", nonce: now });
+    const idle = idleNote({ name: pet.name, awayMs: away, personality: pet.personality });
     showToast({
       id: `hello-${pet.id}`,
       tone: "note",
       title: `${pet.name} missed you`,
-      body: `Back after ${awayFor(away)}. ${pet.name} ${MOOD_SENTENCE[projectGuestPet(pet, new Date(now)).mood]}`,
+      body: `Back after ${awayFor(away)}. ${pet.name} ${MOOD_SENTENCE[projectGuestPet(pet, new Date(now)).mood]}${idle ? ` ${idle}` : ""}`,
       ttl: 8_000,
     });
   }, [pet]);
@@ -246,6 +249,7 @@ export function HomeScreen() {
   const streak = streakAsOf(pet.streak, now);
   const today = todayFor(pet, now);
   const worn = findWearable(pet.wearing);
+  const life = lifeStageView(pet.createdAt, now);
   const careBusy = sender.busy || (onChain && chainCare.busy);
   const wanted = careBusy ? null : suggestCare(projected.stats, cooldowns);
 
@@ -304,6 +308,7 @@ export function HomeScreen() {
           <Row gap={2} wrap style={{ marginTop: "var(--space-1)" }}>
             <span className="caption pk-faint">
               {PERSONALITY_LABEL[pet.personality]} · {SPECIES_LABEL[pet.species]}
+              {life ? ` · Day ${life.dayCount} together` : ""}
               {onChain ? "" : ` · In ${here}`}
             </span>
             {worn ? <Chip label={worn.name} icon={worn.icon} /> : null}

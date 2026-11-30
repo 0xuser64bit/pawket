@@ -4,6 +4,8 @@ import { BackLink, Banner, ReadFailure, Screen } from "@/components/pk";
 import { Passport } from "@/components/pet/passport";
 import { PetScreen } from "@/components/pet/pet-screen";
 import { SPECIES_LABEL } from "@/lib/game/appearance";
+import { getPublicEnv } from "@/config/env";
+import { badgeMarkdown } from "@/server/badge";
 import { readKeepsake } from "@/server/keepsake";
 import { readGatheringsCame, readGuestbook, readGuildAt, readPet } from "@/server/solana";
 import { sponsorState } from "@/server/sponsor";
@@ -63,6 +65,7 @@ export default async function PetPage({ params }: Props) {
       guild={guild}
       guestbook={guestbook}
       gatherings={gatherings}
+      badge={badgeMarkdown(getPublicEnv().appUrl, onChain.pet)}
     />
   );
 }

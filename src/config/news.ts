@@ -8,6 +8,13 @@ export interface NewsEntry {
 
 export const NEWS: readonly NewsEntry[] = [
   {
+    date: "2026-11-30",
+    title: "Snow past the window",
+    body: "From December to the end of February, snow drifts past the window of the 3D room, slow and soft. The flat room keeps its quiet sky.",
+    href: "/home",
+    see: "Go home",
+  },
+  {
     date: "2026-10-25",
     title: "Founders stay with their guild",
     body: "A founder plans events and polls while the pet that founded the guild is in it, and a pet checks in while it is in the guild too.",

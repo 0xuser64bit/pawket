@@ -40,7 +40,7 @@ Per hour: hunger **2.5**, happiness **1.8**, energy **1.5**, hygiene **1.2** (`S
 
 ## Passport
 
-`PetPassport` PDA (`[passport, pet]`) holds the UTC-day streak and best streak, care and round counts, an event count, and a ring of the last eight cares. `/pet/<address>` renders it from chain for anyone. Stickers are derived from the record without separate entitlement state. A browser pet's record is local-only and labeled as such.
+`PetPassport` PDA (`[passport, pet]`) holds the UTC-day streak and best streak, care and round counts, an event count, and a ring of the last eight cares. `/pet/<address>` renders it from chain for anyone. Stickers are derived from the record without separate entitlement state. A browser pet's record is local-only and labeled as such. A pet's life stage and day count derive from its adoption date (`src/lib/game/lifestage.ts`), the same way for a local record and a chain one; nothing is stored and nothing in it can reach a vital, XP or a score.
 
 ## Local record
 

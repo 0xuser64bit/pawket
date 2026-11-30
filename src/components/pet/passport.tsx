@@ -11,6 +11,7 @@ import {
   petLook,
 } from "@/lib/game/appearance";
 import { projectGuestPet, streakAsOf } from "@/lib/guest/pet";
+import { lifeStageView } from "@/lib/game/lifestage";
 import { toCompanionRecord, type ChainGuestbook, type ChainGuild, type PetOnChain } from "@/lib/solana/accounts";
 import { GuildCrest } from "@/components/guilds/guild-crest";
 import { NavLink as Link } from "@/components/pk/nav-link";
@@ -48,6 +49,7 @@ export function Passport({
   const projected = projectGuestPet(record, now);
   const streak = streakAsOf(record.streak, now);
   const worn = findWearable(record.wearing);
+  const life = lifeStageView(record.createdAt, now);
   const cluster = getPublicEnv().solanaCluster;
   const history = [...record.careLog].reverse();
 
@@ -75,10 +77,12 @@ export function Passport({
               </h1>
               <p className="body-sm pk-muted" style={{ marginTop: "var(--space-1)" }}>
                 {SPECIES_LABEL[pet.species]} · {PERSONALITY_LABEL[pet.personality]} · adopted {formatUtcDate(record.createdAt)}
+                {life ? ` · Day ${life.dayCount} together` : ""}
               </p>
             </div>
             <Row gap={2} wrap>
               <Chip label="On Solana" tone="pool" icon="check" />
+              {life ? <span title={life.stage.says}><Chip label={life.stage.label} tone="sprout" icon="home" /></span> : null}
               {worn ? <Chip label={worn.name} icon={worn.icon} /> : null}
             </Row>
             {guild ? (

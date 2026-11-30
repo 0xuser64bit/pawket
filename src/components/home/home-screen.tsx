@@ -51,6 +51,7 @@ import {
   suggestCare,
 } from "@/lib/game/appearance";
 import { CareActionType, type PetMood } from "@/lib/game/enums";
+import { lifeStageView } from "@/lib/game/lifestage";
 import { calculateLevelFromXp } from "@/lib/game/math";
 import {
   applyGuestCare,
@@ -246,6 +247,7 @@ export function HomeScreen() {
   const streak = streakAsOf(pet.streak, now);
   const today = todayFor(pet, now);
   const worn = findWearable(pet.wearing);
+  const life = lifeStageView(pet.createdAt, now);
   const careBusy = sender.busy || (onChain && chainCare.busy);
   const wanted = careBusy ? null : suggestCare(projected.stats, cooldowns);
 
@@ -304,6 +306,7 @@ export function HomeScreen() {
           <Row gap={2} wrap style={{ marginTop: "var(--space-1)" }}>
             <span className="caption pk-faint">
               {PERSONALITY_LABEL[pet.personality]} · {SPECIES_LABEL[pet.species]}
+              {life ? ` · Day ${life.dayCount} together` : ""}
               {onChain ? "" : ` · In ${here}`}
             </span>
             {worn ? <Chip label={worn.name} icon={worn.icon} /> : null}

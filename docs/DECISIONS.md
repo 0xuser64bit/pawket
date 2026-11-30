@@ -121,7 +121,8 @@ launch; the program holds events and polls to the same membership (below).
 
 Nothing measured whether browser players come back, so Pawket counts its own
 loop with Vercel Web Analytics custom events (`src/lib/analytics/events.ts`):
-adoptions, cares, rounds and their shared cards, a daily Home open bucketed by
+adoptions, cares, rounds and their shared cards, photos taken, a daily Home
+open bucketed by
 the oldest pet's age and the time since any care, the Keep on Solana steps,
 device links and their failure class, each send's kind and outcome, reminders
 and pet copies. Every

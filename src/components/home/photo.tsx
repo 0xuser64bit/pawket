@@ -7,6 +7,7 @@ import { useCloset } from "@/lib/market/use-closet";
 import { PHOTO_FRAMES, type PhotoFrameId } from "@/lib/market/frames";
 import { Button, Choice, Sheet, Stack } from "@/components/pk";
 import { PHOTO_POSES, type PhotoPose } from "@/lib/room/moments";
+import { record } from "@/lib/analytics/events";
 import { savePicture, sharePicture, useAndroidApp } from "@/lib/native/android";
 
 function ink() {
@@ -245,6 +246,7 @@ export function PhotoDialog({
     if (!picture) return setSaid("The camera could not take that one. Your last photo is still here.");
     setSaid(undefined);
     setRawShot(picture);
+    record({ name: "photo_taken" });
   }
 
   async function share() {

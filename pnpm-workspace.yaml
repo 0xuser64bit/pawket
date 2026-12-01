@@ -10,6 +10,7 @@ ignoredOptionalDependencies:
 
 overrides:
   bn.js: 5.2.5
+  cross-spawn: 7.1.0
   jayson: 5.0.0
   minimatch: 11.0.4
   rpc-websockets: 9.3.3

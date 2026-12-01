@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { NavLink as Link } from "@/components/pk/nav-link";
 import { BackLink, Banner, ButtonLink, Card, Chip, LaunchStage, PetArt, Presence, ReadFailure, Row, Screen, Stack } from "@/components/pk";
 import { GuildCrest } from "@/components/guilds/guild-crest";
+import { GuildToday } from "@/components/guilds/today";
 import { GuildMembership } from "@/components/guilds/membership";
 import { GuildRole } from "@/components/guilds/yours";
 import { GuildGatherings } from "@/components/guilds/gatherings";
@@ -13,6 +14,7 @@ import { SPECIES_SKY, petLook } from "@/lib/game/appearance";
 import { projectGuestPet, streakAsOf } from "@/lib/guest/pet";
 import { DELISTED_SLUGS } from "@/lib/guilds/delisted";
 import { isValidSlug, nameFor } from "@/lib/guilds/guild";
+import { playedToday } from "@/lib/guilds/today";
 import { toCompanionRecord, type ChainGuild, type PetOnChain } from "@/lib/solana/accounts";
 import { explorerAddressUrl } from "@/lib/solana/cluster";
 import { PAWKET_PROGRAM_ID } from "@/lib/solana/program";
@@ -84,6 +86,13 @@ export default async function GuildPage({ params }: Props) {
     .map((entry) => ({ entry, record: toCompanionRecord(entry) }))
     .sort((a, b) => b.record.xp - a.record.xp);
   const outToday = records.filter(({ record }) => streakAsOf(record.streak, now).activeToday).length;
+  const played = records
+    .filter(({ record }) => playedToday(record, now))
+    .sort((a, b) => (a.entry.member?.joinedAt ?? 0) - (b.entry.member?.joinedAt ?? 0))
+    .map(({ entry, record }) => {
+      const { level, mood } = projectGuestPet(record, now);
+      return { address: entry.pet.address, name: entry.pet.name, look: petLook(record, mood), level };
+    });
   const cares = pets.reduce((sum, entry) => sum + entry.passport.careCount, 0);
   const bestRun = Math.max(0, ...pets.map((entry) => entry.passport.bestStreak));
   const founder = pets.find((entry) => entry.pet.address === guild.founderPet);
@@ -121,6 +130,8 @@ export default async function GuildPage({ params }: Props) {
             body="Pawket stopped promoting it under its guild rule. It is still on Solana, and Pawket cannot remove it, take a pet out of it or undo anything it did."
           />
         ) : null}
+
+        {delisted ? null : <GuildToday guildName={guild.name} played={played} />}
 
         <div className="pk-columns">
           <div className="pk-columns__first">

@@ -35,6 +35,16 @@ it("keeps the member's Leave path available on a delisted guild page while hidin
   expect(screen.queryByRole("heading", { name: "What's on" })).toBeNull();
 });
 
+it("shows who played today's round without ranking them", async () => {
+  reads.delisted.clear();
+  reads.owned[1].passport.lastPlayDay = Math.floor(Date.now() / 86_400_000);
+  reads.pets.mockResolvedValueOnce(reads.owned);
+  render(await GuildPage({ params: Promise.resolve({ slug: "cloud-nine" }) }));
+  expect(screen.getByRole("heading", { name: "Today at Cloud Nine" })).toBeVisible();
+  expect(screen.getByText("1 played")).toBeVisible();
+  expect(screen.getByText("Level 1 · played today")).toBeVisible();
+});
+
 it("names a missing guild as the page heading", async () => {
   reads.guild.mockResolvedValueOnce(null);
   render(await GuildPage({ params: Promise.resolve({ slug: "no-such-guild" }) }));

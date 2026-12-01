@@ -8352,6 +8352,7 @@ details > .pk-risks {
   justify-content: space-between;
   gap: var(--space-2);
   min-width: 0;
+  overflow: hidden;
   padding: var(--space-2);
   background: var(--surface);
   border: var(--stroke-hair) solid var(--edge-soft);
@@ -8359,12 +8360,24 @@ details > .pk-risks {
 }
 .pk-parkwave__pet {
   display: flex;
-  flex: 1;
+  flex: 1 1 0;
   align-items: center;
   gap: var(--space-2);
   min-width: 0;
   color: inherit;
   text-decoration: none;
+}
+.pk-parkwave__pet .pk-fill {
+  min-width: 0;
+  overflow: hidden;
+}
+.pk-parkwave__pet .title,
+.pk-parkwave__pet .caption {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .pk-parkwave__pet .pk-avatar {
   flex: none;
@@ -8373,7 +8386,7 @@ details > .pk-risks {
 }
 .pk-parkwave > .pk-btn,
 .pk-parkwave > .pk-chip {
-  flex: none;
+  flex: 0 0 auto;
 }
 @media (hover: hover) {
   .pk-parkwave__pet:hover .title {

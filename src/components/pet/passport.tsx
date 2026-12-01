@@ -12,6 +12,7 @@ import {
 } from "@/lib/game/appearance";
 import { projectGuestPet, streakAsOf } from "@/lib/guest/pet";
 import { lifeStageView } from "@/lib/game/lifestage";
+import { favouriteFor } from "@/lib/game/traits";
 import { toCompanionRecord, type ChainGuestbook, type ChainGuild, type PetOnChain } from "@/lib/solana/accounts";
 import { GuildCrest } from "@/components/guilds/guild-crest";
 import { NavLink as Link } from "@/components/pk/nav-link";
@@ -22,6 +23,7 @@ import type { Keepsake } from "@/server/keepsake";
 import { Guestbook } from "./guestbook";
 import { KeepsakeCard } from "./keepsake";
 import { OwnerActions } from "./owner-actions";
+import { PetTell } from "./pet-tell";
 import { ShareButton } from "./share-button";
 import { StickerStrip } from "./sticker-strip";
 
@@ -52,6 +54,7 @@ export function Passport({
   const streak = streakAsOf(record.streak, now);
   const worn = findWearable(record.wearing);
   const life = lifeStageView(record.createdAt, now);
+  const favourite = favouriteFor(record.careLog);
   const cluster = getPublicEnv().solanaCluster;
   const history = [...record.careLog].reverse();
 
@@ -81,10 +84,12 @@ export function Passport({
                 {SPECIES_LABEL[pet.species]} · {PERSONALITY_LABEL[pet.personality]} · adopted {formatUtcDate(record.createdAt)}
                 {life ? ` · Day ${life.dayCount} together` : ""}
               </p>
+              <PetTell name={pet.name} personality={pet.personality} careLog={record.careLog} />
             </div>
             <Row gap={2} wrap>
               <Chip label="On Solana" tone="pool" icon="check" />
               {life ? <span title={life.stage.says}><Chip label={life.stage.label} tone="sprout" icon="home" /></span> : null}
+              {favourite ? <Chip label={`Lately: ${favourite}`} icon="heart" /> : null}
               {worn ? <Chip label={worn.name} icon={worn.icon} /> : null}
             </Row>
             {guild ? (

@@ -70,6 +70,7 @@ import { usePlayerProfile } from "@/lib/player/profile";
 import { usePlayerLook } from "@/lib/player/use-player-look";
 import { CARE_MOMENT, type PhotoPose, type RoomCue } from "@/lib/room/moments";
 import { idleNote } from "@/lib/room/idle";
+import { PetTell } from "@/components/pet/pet-tell";
 import { getCareInstruction } from "@/lib/solana/instructions";
 import { usePawketSend } from "@/lib/solana/use-send";
 import { record, recordHomeOpened } from "@/lib/analytics/events";
@@ -313,6 +314,7 @@ export function HomeScreen() {
             </span>
             {worn ? <Chip label={worn.name} icon={worn.icon} /> : null}
           </Row>
+          <PetTell name={pet.name} personality={pet.personality} careLog={pet.careLog} />
         </div>
         {onChain ? (
           <Chip label="On Solana" tone="pool" icon="check" />

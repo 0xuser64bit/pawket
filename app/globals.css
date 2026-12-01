@@ -4838,6 +4838,21 @@ a:not([class]) {
   .pk-home-screen .pk-screen__bar > div.pk-home__title--long { flex-basis: 100%; }
 }
 .pk-home__pets { min-width: 0; margin-bottom: var(--space-3); }
+.pk-tell {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  max-width: 52ch;
+  margin-top: var(--space-2);
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+.pk-tell__mark {
+  flex: none;
+  margin-top: 2px;
+  color: var(--trim-copper);
+}
 .pk-home__signing { display: flex; align-items: flex-start; gap: var(--space-2); }
 .pk-paste {
   width: 100%;

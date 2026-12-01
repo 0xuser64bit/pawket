@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { beforeEach, expect, it, vi } from "vitest";
 import { getPublicEnv } from "@/config/env";
-import { PetPersonality, PetSpecies } from "@/lib/game/enums";
+import { CareActionType, PetPersonality, PetSpecies } from "@/lib/game/enums";
 import type { PetOnChain } from "@/lib/solana/accounts";
 import PetPage from "./page";
 
@@ -75,6 +75,19 @@ it("renders the pet's Passport with its live badge snippet", async () => {
     screen.getByText(`![Puff on Pawket](${getPublicEnv().appUrl}/api/pet/${PET_ADDRESS}/badge)`),
   ).toBeVisible();
   expect(screen.getByText(/A live badge, for a page of yours/)).toBeVisible();
+});
+
+it("reads a pet's tell and favourite thing from its recorded cares", async () => {
+  const withCares = pet("Pepper", Math.floor(Date.now() / 1000) - 55 * 86_400);
+  withCares.passport.recent = [
+    { action: CareActionType.Play, at: 1 },
+    { action: CareActionType.Play, at: 2 },
+    { action: CareActionType.Play, at: 3 },
+  ];
+  reads.pet.mockResolvedValue(withCares);
+  render(await PetPage({ params: Promise.resolve({ id: PET_ADDRESS }) }));
+  expect(screen.getByText(/already at the door with the red ball/)).toBeVisible();
+  expect(screen.getByText("Lately: the red ball")).toBeVisible();
 });
 
 it("says plainly when Solana did not answer, without a badge", async () => {

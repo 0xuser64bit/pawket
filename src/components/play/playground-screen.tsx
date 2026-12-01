@@ -20,6 +20,7 @@ import {
   Waiting,
   WearableArt,
 } from "@/components/pk";
+import { DayTurns } from "@/components/pk/day-turns";
 import { ShareButton } from "@/components/pet/share-button";
 import { PetSwitcher } from "@/components/home/pet-switcher";
 import { getPublicEnv } from "@/config/env";
@@ -235,6 +236,11 @@ export function PlaygroundScreen() {
                 <Chip label={daily ? "Today's round" : "Practice"} tone={daily ? "sun" : undefined} icon={daily ? "star" : "ball"} />
               </Row>
               <p className="body-sm pk-muted">{current.line}</p>
+              {daily ? (
+                <p className="caption pk-faint">
+                  The same round for every pet today.<DayTurns />
+                </p>
+              ) : null}
             </div>
           </div>
           <div className="pk-play">

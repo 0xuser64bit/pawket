@@ -13,6 +13,7 @@ import {
 import { projectGuestPet, streakAsOf } from "@/lib/guest/pet";
 import { lifeStageView } from "@/lib/game/lifestage";
 import { favouriteFor } from "@/lib/game/traits";
+import { storyFor } from "@/lib/pet/story";
 import { toCompanionRecord, type ChainGuestbook, type ChainGuild, type PetOnChain } from "@/lib/solana/accounts";
 import { GuildCrest } from "@/components/guilds/guild-crest";
 import { NavLink as Link } from "@/components/pk/nav-link";
@@ -26,6 +27,7 @@ import { OwnerActions } from "./owner-actions";
 import { PetTell } from "./pet-tell";
 import { ShareButton } from "./share-button";
 import { StickerStrip } from "./sticker-strip";
+import { StoryCard } from "./story";
 
 const days = (count: number) => `${count} ${count === 1 ? "day" : "days"}`;
 
@@ -55,6 +57,19 @@ export function Passport({
   const worn = findWearable(record.wearing);
   const life = lifeStageView(record.createdAt, now);
   const favourite = favouriteFor(record.careLog);
+  const story = storyFor(
+    {
+      name: pet.name,
+      createdAt: record.createdAt,
+      careCount: passport.careCount,
+      plays: passport.plays,
+      bestStreak: passport.bestStreak,
+      waves: guestbook?.waves ?? 0,
+      guildName: guild?.name ?? null,
+      guildSince: onChain.member ? new Date(onChain.member.joinedAt * 1000).toISOString() : null,
+    },
+    now,
+  );
   const cluster = getPublicEnv().solanaCluster;
   const history = [...record.careLog].reverse();
 
@@ -108,14 +123,17 @@ export function Passport({
               <ButtonLink label={`Visit ${pet.name}`} href={`/pet/${pet.address}/visit`} icon="home" tone="quiet" size="sm" transitionTypes={["nav-forward"]} />
               <ShareButton
                 name={pet.name}
-                label={`Share ${pet.name}'s record`}
-                text={`${pet.name}, a ${SPECIES_LABEL[pet.species].toLowerCase()} kept on Solana in Pawket. Wave hello.`}
+                label={`Share ${pet.name}'s story`}
+                text={`${pet.name}, a ${SPECIES_LABEL[pet.species].toLowerCase()} kept on Solana in Pawket.${life ? ` ${life.dayCount} days together.` : ""}`}
+                image={`/api/pet/${pet.address}/story`}
               />
             </div>
           </div>
         }
         second={
           <>
+            <StoryCard story={story} />
+
             <Card>
               <Stack gap={3}>
                 <Meter

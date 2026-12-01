@@ -12,6 +12,7 @@ import { PetSpecies } from "@/lib/game/enums";
 import { calculateLevelFromXp } from "@/lib/game/math";
 import type { ScoreCardInput } from "@/lib/play/share";
 import { badgeFacts } from "@/lib/pet/badge-facts";
+import { storyFor } from "@/lib/pet/story";
 import { projectGuestPet } from "@/lib/guest/pet";
 import { toCompanionRecord, type ChainGuild, type PetOnChain } from "@/lib/solana/accounts";
 import { iconPath } from "@/components/pk/icon";
@@ -430,6 +431,102 @@ export async function scoreCard(card: ScoreCardInput): Promise<ImageResponse> {
       </div>
     ),
     { ...WIDE, fonts: await brandFonts() },
+  );
+}
+
+/**
+ * A shareable view of the life so far. It draws only lifetime totals the
+ * Passport already holds; it never turns the eight-care ring into a
+ * month-by-month history it cannot support.
+ */
+export async function storyCard(
+  onChain: PetOnChain,
+  extras: { waves: number; guildName?: string | null; guildSince?: string | null },
+  now: Date = new Date(),
+): Promise<ImageResponse> {
+  const { pet, passport } = onChain;
+  const story = storyFor(
+    {
+      name: pet.name,
+      createdAt: new Date(pet.birthTimestamp * 1000).toISOString(),
+      careCount: passport.careCount,
+      plays: passport.plays,
+      bestStreak: passport.bestStreak,
+      waves: extras.waves,
+      guildName: extras.guildName,
+      guildSince: extras.guildSince,
+    },
+    now,
+  );
+  const facts = badgeFacts(onChain, now);
+  const marks = [
+    facts.day,
+    facts.stage,
+    facts.cares,
+    passport.plays > 0 ? `${passport.plays} ${passport.plays === 1 ? "round" : "rounds"}` : null,
+    extras.waves > 0 ? `${extras.waves} ${extras.waves === 1 ? "wave" : "waves"}` : null,
+  ].filter((value): value is string => Boolean(value));
+  const look = lookOf(onChain, now);
+  return new ImageResponse(
+    (
+      <div
+        style={{
+          display: "flex",
+          width: "100%",
+          height: "100%",
+          alignItems: "center",
+          justifyContent: "center",
+          background: SKY[look.form],
+          fontFamily: "Hanken Grotesk",
+          color: DAYLIGHT.edge,
+        }}
+      >
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: 56,
+            width: 1064,
+            height: 486,
+            padding: "40px 64px",
+            background: DAYLIGHT.surface,
+            border: `8px solid ${DAYLIGHT.edge}`,
+            borderRadius: 48,
+            boxShadow: `14px 14px 0 ${DAYLIGHT.edge}`,
+          }}
+        >
+          <Pocket look={look} size={300} />
+          <div style={{ display: "flex", flexDirection: "column", width: 600 }}>
+            <div style={{ fontSize: 22, letterSpacing: 3, color: DAYLIGHT["trim-cloth"] }}>THE STORY SO FAR</div>
+            <div style={{ fontFamily: "Fraunces", fontSize: nameSize(pet.name, [64, 52, 42]), lineHeight: 1.05, marginTop: 10 }}>
+              {pet.name}
+            </div>
+            <div style={{ fontSize: 23, lineHeight: 1.3, color: DAYLIGHT["trim-cloth"], marginTop: 12 }}>{story.lead}</div>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 18 }}>
+              {marks.map((text) => <Fragment key={text}>{mark(text, 20)}</Fragment>)}
+            </div>
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                marginTop: "auto",
+                paddingTop: 18,
+                borderTop: `3px dashed ${DAYLIGHT["trim-cloth"]}`,
+              }}
+            >
+              <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={pawImage(34)} width={34} height={34} alt="" />
+                <div style={{ fontFamily: "Fraunces", fontSize: 26 }}>Pawket</div>
+              </div>
+              <div style={{ fontSize: 18, letterSpacing: 1.5, color: DAYLIGHT["trim-cloth"] }}>KEPT ON SOLANA</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    ),
+    { width: 1200, height: 630, fonts: await brandFonts() },
   );
 }
 

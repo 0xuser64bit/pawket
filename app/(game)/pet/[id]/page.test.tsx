@@ -63,7 +63,8 @@ it("renders the pet's Passport with its live badge snippet", async () => {
   render(await PetPage({ params: Promise.resolve({ id: PET_ADDRESS }) }));
   expect(screen.getByRole("heading", { level: 1, name: "Puff" })).toBeVisible();
   expect(screen.getByText(/Day 56 together/)).toBeVisible();
-  expect(screen.getByText("Homegrown")).toBeVisible();
+  expect(screen.getAllByText("Homegrown").length).toBeGreaterThan(0);
+  expect(screen.getByRole("heading", { name: "The story so far" })).toBeVisible();
   // The badge snippet lives in the "On the record" fold: open it, as a player would.
   // (A sticker is also called "On the record"; the fold is the one inside a details.)
   const fold = screen

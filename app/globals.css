@@ -3093,6 +3093,46 @@ a:not([class]) {
   gap: var(--space-2);
   align-items: baseline;
 }
+.pk-story {
+  display: grid;
+  gap: var(--space-4);
+}
+.pk-story__head > .title {
+  margin: 2px 0 0;
+}
+.pk-story__lead {
+  max-width: 58ch;
+  margin: 0;
+}
+.pk-story__chapters {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0 0 0 var(--space-4);
+  list-style: none;
+  border-left: var(--stroke-line) solid var(--edge-soft);
+}
+.pk-story__chapter {
+  position: relative;
+  padding-bottom: var(--space-4);
+}
+.pk-story__chapter:last-child {
+  padding-bottom: 0;
+}
+.pk-story__chapter::before {
+  content: "";
+  position: absolute;
+  top: 4px;
+  left: calc(-1 * var(--space-4) - 6px);
+  width: 10px;
+  height: 10px;
+  background: var(--sun);
+  border: var(--stroke-line) solid var(--edge);
+  border-radius: var(--radius-pill);
+}
+.pk-story__chapter > .title {
+  margin: 2px 0;
+}
 
 .pk-bounds li {
   display: flex;

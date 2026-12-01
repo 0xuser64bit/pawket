@@ -5,7 +5,7 @@ import type { Feeling, PetForm, Temper } from "@/components/pk/pet-art";
 import { WEARABLES } from "@/lib/closet/catalog";
 import { CareActionType, PetPersonality, PetSpecies } from "@/lib/game/enums";
 import type { PetOnChain } from "@/lib/solana/accounts";
-import { petBadge, petCard, petSvg } from "./card";
+import { petBadge, petCard, petSvg, storyCard } from "./card";
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -84,5 +84,20 @@ it("draws the live badge at its own size without a font-service dependency", asy
   const image = await petBadge(BADGE_PET, new Date("2026-12-01T12:00:00.000Z"));
   const bytes = Buffer.from(await image.arrayBuffer());
   expect(await sharp(bytes).metadata()).toMatchObject({ format: "png", width: 800, height: 420 });
+  expect(network).toEqual([]);
+});
+
+it("draws the story card at its own size without a font-service dependency", async () => {
+  const localFetch = globalThis.fetch;
+  const network: string[] = [];
+  vi.stubGlobal("fetch", (input: RequestInfo | URL, init?: RequestInit) => {
+    const url = input instanceof Request ? input.url : String(input);
+    if (url.startsWith("data:")) return localFetch(input, init);
+    network.push(url);
+    return Promise.resolve(new Response("Temporary HTTP 503", { status: 503 }));
+  });
+  const image = await storyCard(BADGE_PET, { waves: 5, guildName: "Sunbeam Club", guildSince: "2026-10-20T09:00:00.000Z" }, new Date("2026-12-01T12:00:00.000Z"));
+  const bytes = Buffer.from(await image.arrayBuffer());
+  expect(await sharp(bytes).metadata()).toMatchObject({ format: "png", width: 1200, height: 630 });
   expect(network).toEqual([]);
 });

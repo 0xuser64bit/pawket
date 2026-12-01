@@ -52,6 +52,7 @@ import {
 } from "@/lib/game/appearance";
 import { CareActionType, type PetMood } from "@/lib/game/enums";
 import { lifeStageView } from "@/lib/game/lifestage";
+import { occasionFor } from "@/lib/game/occasion";
 import { calculateLevelFromXp } from "@/lib/game/math";
 import {
   applyGuestCare,
@@ -71,6 +72,7 @@ import { usePlayerLook } from "@/lib/player/use-player-look";
 import { CARE_MOMENT, type PhotoPose, type RoomCue } from "@/lib/room/moments";
 import { idleNote } from "@/lib/room/idle";
 import { PetTell } from "@/components/pet/pet-tell";
+import { OccasionCard } from "./occasion";
 import { getCareInstruction } from "@/lib/solana/instructions";
 import { usePawketSend } from "@/lib/solana/use-send";
 import { record, recordHomeOpened } from "@/lib/analytics/events";
@@ -112,21 +114,39 @@ export function HomeScreen() {
   const [mode, setMode] = useRoomMode();
   const onStatus = useCallback((next: DirectorStatus) => setStatus(next), []);
   const greeted = useRef<string | null>(null);
+  const occasioned = useRef<string | null>(null);
   const roomReady = useCallback((state: RoomState) => {
     setRoomState(state);
-    if (!pet || state === "loading" || greeted.current === pet.id) return;
+    if (!pet || state === "loading") return;
+    const nowMs = Date.now();
+    const occasion = occasionFor(pet.createdAt, new Date(nowMs));
+    const occasionKey = occasion ? `${pet.id}:${occasion.kind}:${occasion.count}` : null;
+    if (occasion && occasioned.current !== occasionKey) {
+      occasioned.current = occasionKey;
+      greeted.current = pet.id;
+      setCue({ moment: "heart", nonce: nowMs });
+      chime("heart");
+      showToast({
+        id: `occasion-${occasionKey}`,
+        tone: "note",
+        title: occasion.label,
+        body: `${occasion.line} ${pet.name} leans in for a heart.`,
+        ttl: 10_000,
+      });
+      return;
+    }
+    if (greeted.current === pet.id) return;
     greeted.current = pet.id;
-    const now = Date.now();
-    const away = now - Math.max(Date.parse(pet.statsUpdatedAt) || now, lastGreeting(pet.id));
+    const away = nowMs - Math.max(Date.parse(pet.statsUpdatedAt) || nowMs, lastGreeting(pet.id));
     if (away < AWAY_MS) return;
-    rememberGreeting(pet.id, now);
-    setCue({ moment: "hello", nonce: now });
+    rememberGreeting(pet.id, nowMs);
+    setCue({ moment: "hello", nonce: nowMs });
     const idle = idleNote({ name: pet.name, awayMs: away, personality: pet.personality });
     showToast({
       id: `hello-${pet.id}`,
       tone: "note",
       title: `${pet.name} missed you`,
-      body: `Back after ${awayFor(away)}. ${pet.name} ${MOOD_SENTENCE[projectGuestPet(pet, new Date(now)).mood]}${idle ? ` ${idle}` : ""}`,
+      body: `Back after ${awayFor(away)}. ${pet.name} ${MOOD_SENTENCE[projectGuestPet(pet, new Date(nowMs)).mood]}${idle ? ` ${idle}` : ""}`,
       ttl: 8_000,
     });
   }, [pet]);
@@ -251,6 +271,7 @@ export function HomeScreen() {
   const today = todayFor(pet, now);
   const worn = findWearable(pet.wearing);
   const life = lifeStageView(pet.createdAt, now);
+  const occasion = occasionFor(pet.createdAt, now);
   const careBusy = sender.busy || (onChain && chainCare.busy);
   const wanted = careBusy ? null : suggestCare(projected.stats, cooldowns);
 
@@ -405,6 +426,7 @@ export function HomeScreen() {
         <ChainTrouble error={chainCare.busy ? undefined : companion.chainError} kept={companion.owned.length > 0} onRetry={() => { void companion.refresh(); }} />
 
         <TodayStrip name={pet.name} today={today} />
+        {occasion ? <OccasionCard occasion={occasion} onHeart={() => ask("heart")} /> : null}
         <HomeFoot pet={pet} onChain={onChain} others={companion.all.length - 1} />
       </Stack>
       {keeping ? (

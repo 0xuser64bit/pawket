@@ -108,6 +108,9 @@ The `/inventory` page redirects to `/profile#shelf`, or to
 - Park's independent pet and guild scans run together; a failed guild scan
   does not hide the pets. Delisted guild records remain addressable with the
   product boundary explained, even after discovery stops promoting them.
+  Three neighbours are chosen from that same pet read by the UTC day; their
+  guestbooks are read only after a wallet connects, and a failed guestbook
+  read withholds the wave rather than guessing.
 
 For a new page, wire loading, empty, failed-read and narrow-screen behavior
 before adding navigation. See [Design](DESIGN.md) and [Testing](TESTING.md).

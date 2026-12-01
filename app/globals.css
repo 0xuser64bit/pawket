@@ -8192,6 +8192,72 @@ details > .pk-risks {
     gap: var(--space-4);
   }
 }
+.pk-parkwaves {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  background: var(--surface-sunk);
+  border: var(--stroke-line) solid var(--edge);
+  border-radius: var(--radius-lg);
+}
+.pk-parkwaves__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.pk-parkwaves__list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pk-parkwave {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: var(--space-2);
+  background: var(--surface);
+  border: var(--stroke-hair) solid var(--edge-soft);
+  border-radius: var(--radius-md);
+}
+.pk-parkwave__pet {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+}
+.pk-parkwave__pet .pk-avatar {
+  flex: none;
+  width: 40px;
+  height: 40px;
+}
+.pk-parkwave > .pk-btn,
+.pk-parkwave > .pk-chip {
+  flex: none;
+}
+@media (hover: hover) {
+  .pk-parkwave__pet:hover .title {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+@media (max-width: 479px) {
+  .pk-parkwaves {
+    padding: var(--space-3);
+  }
+  .pk-parkwaves__head > .pk-chip {
+    display: none;
+  }
+}
 .pk-feed--wide {
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
   column-gap: var(--space-6);

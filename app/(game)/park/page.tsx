@@ -17,10 +17,12 @@ import {
   type IconName,
 } from "@/components/pk";
 import { ParkScene, PARK_CAPACITY, type ParkPet } from "@/components/park/park-scene";
+import { ParkWaves } from "@/components/park/park-waves";
 import { CareActionType } from "@/lib/game/enums";
 import { CARE_SEEN, MOOD_LABEL, SPECIES_LABEL, SPECIES_SKY, petLook } from "@/lib/game/appearance";
 import { formatAgo } from "@/lib/utils/format";
 import { projectGuestPet, streakAsOf, utcDay } from "@/lib/guest/pet";
+import { neighboursForDay } from "@/lib/park/neighbours";
 import { toCompanionRecord, type PetOnChain } from "@/lib/solana/accounts";
 import { getPublicEnv } from "@/config/env";
 import { AdoptLink } from "@/components/park/adopt-link";
@@ -66,6 +68,7 @@ export default async function ParkPage({ searchParams }: { searchParams: Promise
 
   const now = new Date();
   const today = utcDay(now);
+  const todayNumber = Math.floor(now.getTime() / 86_400_000);
   const shown = pets
     .map((entry) => {
       const record = toCompanionRecord(entry);
@@ -75,6 +78,15 @@ export default async function ParkPage({ searchParams }: { searchParams: Promise
     .sort((a, b) => b.entry.passport.careCount - a.entry.passport.careCount || b.record.xp - a.record.xp);
   const outToday = shown.filter(({ out }) => out);
   const looks = new Map(shown.map(({ entry, record, projected }) => [entry.pet.address, petLook(record, projected.mood)]));
+  const neighbourPool = shown.map((item) => ({ ...item, address: item.entry.pet.address }));
+  const neighbours = neighboursForDay(neighbourPool, now, 3).map(({ entry, record, projected, out }) => ({
+    address: entry.pet.address,
+    name: entry.pet.name,
+    owner: entry.pet.owner,
+    look: petLook(record, projected.mood),
+    level: projected.level,
+    out,
+  }));
   const scene: ParkPet[] = [...outToday, ...shown.filter(({ out }) => !out)].slice(0, PARK_CAPACITY).map(({ entry, out }) => ({
     address: entry.pet.address,
     name: entry.pet.name,
@@ -137,6 +149,8 @@ export default async function ParkPage({ searchParams }: { searchParams: Promise
               <DayTurns />
             </p>
           </div>
+
+          <ParkWaves neighbours={neighbours} today={todayNumber} />
 
           {lately.length > 0 ? (
             <section aria-labelledby="pk-lately">

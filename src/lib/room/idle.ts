@@ -1,4 +1,5 @@
 import { PetPersonality } from "@/lib/game/enums";
+import type { Season } from "./season";
 
 /**
  * What a pet got up to while its player was away. Derived from the time away
@@ -40,19 +41,41 @@ const NOTES: Record<PetPersonality, [NoteLine, NoteLine, NoteLine]> = {
   ],
 };
 
+/**
+ * One line for the season, in the same temperament. These replace the plain
+ * absence line when the room's window has something to say.
+ */
+const SEASONAL: Record<Season, Record<PetPersonality, NoteLine>> = {
+  winter: {
+    [PetPersonality.Curious]: (name) => `${name} watched the snow come past the window, one flake at a time.`,
+    [PetPersonality.Cozy]: (name) => `${name} found the warmest corner and stayed there while the snow fell.`,
+    [PetPersonality.Brave]: (name) => `${name} kept watch on the window, just in case the snow tried something.`,
+    [PetPersonality.Mischief]: (name) => `${name} tried to catch a snowflake through the glass. Nearly had it.`,
+  },
+  autumn: {
+    [PetPersonality.Curious]: (name) => `${name} watched the leaves go past the window and counted them.`,
+    [PetPersonality.Cozy]: (name) => `${name} made a nest in the last warm patch of sun.`,
+    [PetPersonality.Brave]: (name) => `${name} guarded the room from the wind at the window.`,
+    [PetPersonality.Mischief]: (name) => `${name} pretended a falling leaf was an intruder.`,
+  },
+};
+
 export interface IdleNoteInput {
   name: string;
   /** How long the player was away, in milliseconds. */
   awayMs: number;
   personality: PetPersonality;
+  /** The room's season, when it has one. */
+  season?: Season | null;
 }
 
 /**
  * One line about the pet's time alone, or nothing when the absence was too
  * short to be a story. The line depends only on the inputs, never on chance.
  */
-export function idleNote({ name, awayMs, personality }: IdleNoteInput): string | null {
+export function idleNote({ name, awayMs, personality, season = null }: IdleNoteInput): string | null {
   if (awayMs < IDLE_NOTE_AFTER_MS) return null;
+  if (season) return SEASONAL[season][personality](name);
   const bucket = awayMs >= 48 * HOUR_MS ? 2 : awayMs >= 12 * HOUR_MS ? 1 : 0;
   return NOTES[personality][bucket](name);
 }

@@ -71,6 +71,7 @@ import { usePlayerProfile } from "@/lib/player/profile";
 import { usePlayerLook } from "@/lib/player/use-player-look";
 import { CARE_MOMENT, type PhotoPose, type RoomCue } from "@/lib/room/moments";
 import { idleNote } from "@/lib/room/idle";
+import { seasonFor } from "@/lib/room/season";
 import { PetTell } from "@/components/pet/pet-tell";
 import { OccasionCard } from "./occasion";
 import { getCareInstruction } from "@/lib/solana/instructions";
@@ -141,7 +142,7 @@ export function HomeScreen() {
     if (away < AWAY_MS) return;
     rememberGreeting(pet.id, nowMs);
     setCue({ moment: "hello", nonce: nowMs });
-    const idle = idleNote({ name: pet.name, awayMs: away, personality: pet.personality });
+    const idle = idleNote({ name: pet.name, awayMs: away, personality: pet.personality, season: seasonFor(new Date(nowMs)) });
     showToast({
       id: `hello-${pet.id}`,
       tone: "note",

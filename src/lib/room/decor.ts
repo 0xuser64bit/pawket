@@ -61,9 +61,7 @@ export const DECOR: readonly DecorPiece[] = [
   { id: "leaf-pile", name: "Leaf pile", slot: "side", line: "A heap of autumn leaves, for jumping in.", since: "2026-10-21" },
 ];
 
-export const AUTUMN: ReadonlySet<number> = new Set([8, 9, 10]);
-/** December through February: the months snow may drift past the window. */
-export const WINTER: ReadonlySet<number> = new Set([11, 0, 1]);
+export { AUTUMN, WINTER } from "./season";
 
 export function isNewDecor(piece: DecorPiece, now: Date): boolean {
   return piece.since !== undefined && now.getTime() - Date.parse(piece.since) < 30 * 86_400_000;

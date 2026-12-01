@@ -16,9 +16,10 @@ route group and never appears in a URL.
 | `/profile` | Player name and look, pets shelf; `?tab=pets\|wardrobe\|stickers\|settings` selects a shelf |
 | `/wallet` | Pawket Wallet setup, device link, deposits, withdrawals and chain-read history |
 | `/playground` | Catch, Hop, Copy and Pairs; daily rounds and practice; explicit recording for chain pets |
-| `/park` | Chain discovery: sixteen most cared-for pets, `?all=1` for the full list |
+| `/park` | Chain discovery: a twelve-pet scene and eighteen cards, `?all=1` for the full list; a daily neighbour window with waves |
 | `/pet/[id]` | Public chain Passport if `id` is an address; otherwise a device-local pet record |
 | `/pet/[id]/visit` | A chain pet's visit room, emotes and guestbook wave |
+| `/pet/[id]/print` | Print-at-home story card and the live record link |
 | `/market` | Fixed-price cosmetic shelves, search and the room's things; chain-read closet |
 | `/pulse` | Public counts derived from program accounts |
 | `/guilds` | Guild discovery, excluding test and delisted entries |

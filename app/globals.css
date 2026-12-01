@@ -6136,6 +6136,64 @@ a:not([class]) {
   justify-self: stretch;
   margin-bottom: var(--space-2);
 }
+.pk-print {
+  display: grid;
+  gap: var(--space-4);
+  align-content: start;
+}
+.pk-print__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.pk-print__card {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+}
+.pk-print__card img {
+  width: 100%;
+  height: auto;
+  border: var(--stroke-line) solid var(--edge);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sticker-sm);
+}
+.pk-print__card figcaption {
+  display: grid;
+  gap: 2px;
+}
+@page {
+  size: A4 landscape;
+  margin: 10mm;
+}
+@media print {
+  .pk-shell,
+  .pk-skip,
+  .pk-print__actions,
+  .pk-print__note,
+  .pk-toasts,
+  .pk-nav-progress,
+  .pk-offline,
+  .pk-boot {
+    display: none !important;
+  }
+  body {
+    background: #fff;
+    color: #000;
+  }
+  .pk-print {
+    width: auto;
+    max-width: none;
+    padding: 0;
+  }
+  .pk-print__card img {
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+}
 
 .pk-guild-hero {
   display: grid;

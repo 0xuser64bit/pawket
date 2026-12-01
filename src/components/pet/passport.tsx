@@ -121,6 +121,7 @@ export function Passport({
             <div className="pk-acts">
               <OwnerActions owner={pet.owner} address={pet.address} name={pet.name} />
               <ButtonLink label={`Visit ${pet.name}`} href={`/pet/${pet.address}/visit`} icon="home" tone="quiet" size="sm" transitionTypes={["nav-forward"]} />
+              <ButtonLink label="Print a card" href={`/pet/${pet.address}/print`} icon="doc" tone="quiet" size="sm" transitionTypes={["nav-forward"]} />
               <ShareButton
                 name={pet.name}
                 label={`Share ${pet.name}'s story`}

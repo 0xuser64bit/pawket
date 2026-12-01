@@ -11,6 +11,7 @@ import { PERSONALITY_LABEL, SPECIES_LABEL, petLook } from "@/lib/game/appearance
 import { PetSpecies } from "@/lib/game/enums";
 import { calculateLevelFromXp } from "@/lib/game/math";
 import type { ScoreCardInput } from "@/lib/play/share";
+import { badgeFacts } from "@/lib/pet/badge-facts";
 import { projectGuestPet } from "@/lib/guest/pet";
 import { toCompanionRecord, type ChainGuild, type PetOnChain } from "@/lib/solana/accounts";
 import { iconPath } from "@/components/pk/icon";
@@ -57,9 +58,9 @@ const SPECIES_LOOKS: Look[] = [
   { form: "bun", temper: "cozy", feeling: "happy", wearing: null },
 ];
 
-function lookOf(onChain: PetOnChain): Look {
+function lookOf(onChain: PetOnChain, now: Date = new Date()): Look {
   const record = toCompanionRecord(onChain);
-  const { form, temper, feeling, wearing } = petLook(record, projectGuestPet(record).mood);
+  const { form, temper, feeling, wearing } = petLook(record, projectGuestPet(record, now).mood);
   return { form, temper, feeling, wearing };
 }
 
@@ -323,14 +324,15 @@ const SPECIES_LOOK: Record<PetSpecies, Look> = {
 };
 
 /**
- * A live badge for a pet kept on Solana: its portrait, level, care count and
- * best run, read from the record at draw time. Small enough to sit on a page
- * of the owner's own, and honest about being a snapshot: it is drawn from a
- * read, never from a promise of the future.
+ * A live badge for a pet kept on Solana: its portrait, level, mood, day, run
+ * and care count, read from the record at draw time. Small enough to sit on a
+ * page of the owner's own, and honest about being a snapshot: it is drawn from
+ * a read, never from a promise of the future.
  */
-export async function petBadge(onChain: PetOnChain): Promise<ImageResponse> {
-  const { pet, passport } = onChain;
-  const look = { ...lookOf(onChain), feeling: "happy" as const };
+export async function petBadge(onChain: PetOnChain, now: Date = new Date()): Promise<ImageResponse> {
+  const { pet } = onChain;
+  const facts = badgeFacts(onChain, now);
+  const look = lookOf(onChain, now);
   const name = pet.name;
   return new ImageResponse(
     (
@@ -351,11 +353,20 @@ export async function petBadge(onChain: PetOnChain): Promise<ImageResponse> {
       >
         <Pocket look={look} size={288} />
         <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", height: 288, width: 380 }}>
-          <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+          <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
             <div style={{ fontFamily: "Fraunces", fontSize: nameSize(name, [72, 56, 44]), lineHeight: 1.05 }}>{name}</div>
-            <div style={{ fontSize: 30, color: DAYLIGHT["trim-cloth"] }}>
-              {`Level ${calculateLevelFromXp(pet.xp)} · ${passport.careCount} ${passport.careCount === 1 ? "care" : "cares"} · best run ${passport.bestStreak} ${passport.bestStreak === 1 ? "day" : "days"}`}
+            <div style={{ fontSize: 28, lineHeight: 1.2, color: DAYLIGHT["trim-cloth"] }}>
+              {`Level ${facts.level} · ${facts.mood}`}
             </div>
+            <div style={{ fontSize: 24, lineHeight: 1.2, color: DAYLIGHT["trim-cloth"] }}>
+              {[facts.day, facts.stage].filter(Boolean).join(" · ")}
+            </div>
+            <div style={{ fontSize: 24, lineHeight: 1.2, color: DAYLIGHT["trim-cloth"] }}>
+              {`${facts.run} · ${facts.cares}`}
+            </div>
+            {facts.best ? (
+              <div style={{ fontSize: 20, lineHeight: 1.2, color: DAYLIGHT["trim-cloth"] }}>{facts.best}</div>
+            ) : null}
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}

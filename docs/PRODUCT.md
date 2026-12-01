@@ -63,7 +63,7 @@ wait. Solana Actions have their own owner-approved flow (`SOLANA.md`).
 | Playground | Catch, Hop, Copy, Pairs; shared daily seeds; one flat daily XP bonus per pet; explicit recording for Solana rounds |
 | Public record | Server-read Passport and visit room, with the pet's life stage, day count, a derived tell, a life-so-far story and a live badge carrying the day's mood and run to embed elsewhere; guestbook waves, a daily Park neighbour window with the wave in reach, Park discovery and Pulse counts |
 | Market | Three free pet pieces; 25 bought pieces, 12 bought rooms and 8 photo frames; 34 room things, free or with a Market room; search and shelves; fixed program prices and chain-read closet entitlements |
-| Guilds | One guild per pet; founding, joining, leaving, a daily-round presence strip from each pet's own Passport, events, RSVPs, check-ins and one ballot per wallet per poll |
+| Guilds | One guild per pet; founding, joining, leaving, a daily-round presence strip from each pet's own Passport, weekly ritual starters, events, RSVPs, check-ins and one ballot per wallet per poll |
 | Coins | One optional coin per eligible guild; two devnet Meteora presets; quotes, trades, graduation and fee claims on its own page; permanently locked graduated liquidity |
 | Android | Wallet app integration, gallery and native sharing, calendar editor, haptics, back behavior, shortcuts and App Links |
 

@@ -19,6 +19,7 @@ import {
 } from "@/lib/solana/instructions";
 import { deriveBallotPda, deriveEventPda, deriveMemberPda, derivePollPda, deriveRsvpPda } from "@/lib/solana/pda";
 import { GATHERING_LIMITS, PAWKET_ACCOUNTS } from "@/lib/solana/program";
+import { RITUALS, nextRitualStart } from "@/lib/guilds/rituals";
 import { rentWaits, useSponsor, usePawketSend } from "@/lib/solana/use-send";
 import { useMounted } from "@/lib/utils/use-mounted";
 
@@ -358,6 +359,28 @@ function FounderDesk({
           <span className="caption pk-faint">Only you, the founder, see this</span>
         </summary>
         <Stack gap={3}>
+          <fieldset className="pk-rituals">
+            <legend className="label pk-faint">Start from a ritual</legend>
+            <div className="pk-rituals__row">
+              {RITUALS.map((ritual) => (
+                <button
+                  key={ritual.id}
+                  type="button"
+                  className="pk-ritual"
+                  onClick={() => {
+                    setTitle(ritual.title);
+                    setNote(ritual.note);
+                    setHours(ritual.hours);
+                    setStart(nextRitualStart(new Date(), ritual.weekday, ritual.hour));
+                  }}
+                >
+                  <span className="title">{ritual.name}</span>
+                  <span className="caption pk-faint">{ritual.when}</span>
+                </button>
+              ))}
+            </div>
+            <p className="caption pk-faint">Fills the plan below. Nothing is sent until you choose Plan it.</p>
+          </fieldset>
           <Field label="What it is" icon="star" placeholder="Sunday nap in the sun" maxLength={GATHERING_LIMITS.maxTitle} value={title} onChange={(e) => setTitle(e.target.value)} />
           <Field label="A line about it" icon="chat" placeholder="By the big window. Bring a blanket." maxLength={GATHERING_LIMITS.maxNote} value={note} onChange={(e) => setNote(e.target.value)} />
           <DateTimeField label="Starts" value={start} onChange={setStart} />

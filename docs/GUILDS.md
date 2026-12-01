@@ -25,6 +25,11 @@ and shows who has played today's shared round from each pet's own
 creates one. A pet's Passport links its guild. There is no pre-founding
 approval workflow or off-chain membership database.
 
+The founder's plan sheet offers weekly ritual starters (Feeding Circle
+Friday, Hop-together day, Window watch). Choosing one fills the title, note,
+duration and the next local start; it sends nothing until the founder signs
+`Plan it`. The starters are UI presets, not program data.
+
 A slug is first come, first served. The program refuses `RESERVED_SLUGS`
 (`new`, the create route), mirrored as `GUILD_LIMITS.reserved`.
 `src/lib/guilds/guild.ts` owns slug, name, motto and crest validation;

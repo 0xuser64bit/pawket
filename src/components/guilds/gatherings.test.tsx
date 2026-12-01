@@ -94,6 +94,15 @@ it("counts a confirmed check-in, and never a failed one", async () => {
   expect(sends.record).not.toHaveBeenCalled();
 });
 
+it("fills the plan from a weekly ritual without sending it", () => {
+  render(<GuildGatherings guild={{ ...guild, founderPet: PET }} events={[]} polls={[]} />);
+  fireEvent.click(screen.getByText("Plan an event"));
+  fireEvent.click(screen.getByRole("button", { name: /Feeding Circle Friday/ }));
+  expect(screen.getByLabelText("What it is")).toHaveValue("Feeding Circle Friday");
+  expect(screen.getByLabelText("A line about it")).toHaveValue("Bring a bowl and a story. One hour together, wherever you are.");
+  expect(sends.act).not.toHaveBeenCalled();
+});
+
 it("moves an event into Before at endsAt and removes check-in", () => {
   vi.setSystemTime((event.endsAt - 1) * 1000);
   render(<GuildGatherings guild={guild} events={[event]} polls={[]} />);

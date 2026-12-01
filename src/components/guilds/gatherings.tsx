@@ -6,6 +6,7 @@ import { useRequest } from "@solana/react";
 import type { Address } from "@solana/kit";
 import { Choice, DateTimeField, Button, Chip, Field, Row, Stack, Problem, Waiting } from "@/components/pk";
 import { useCompanion } from "@/lib/companion/use-companion";
+import { record } from "@/lib/analytics/events";
 import { yourPlace } from "./yours";
 import { fetchPetRsvps, readMany, type ChainEvent, type ChainPoll, type ChainRsvp } from "@/lib/solana/accounts";
 import { rpc } from "@/lib/solana/browser-client";
@@ -117,7 +118,10 @@ export function GuildGatherings({
     const result = await sender.act(`Check in at ${event.title}`, ({ owner: signer }) => [
       getCheckInInstruction({ owner: signer, pet, event: event.address, rsvp, member }),
     ]);
-    if (result?.outcome === "confirmed") done();
+    if (result?.outcome === "confirmed") {
+      record({ name: "gathering_checked_in" });
+      done();
+    }
   }
 
   async function vote(poll: ChainPoll, option: number) {

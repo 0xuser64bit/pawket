@@ -5,6 +5,7 @@ import type { PetOnChain } from "@/lib/solana/accounts";
 
 const reads = vi.hoisted(() => ({ pets: vi.fn(), guilds: vi.fn() }));
 vi.mock("@/server/solana", () => ({ readAllPets: reads.pets, readGuilds: reads.guilds }));
+vi.mock("@/lib/analytics/events", () => ({ recordParkOpened: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
 vi.mock("@/lib/solana/browser-client", () => ({ useConnected: () => null, rpc: {} }));
 vi.mock("@/lib/solana/use-send", () => ({

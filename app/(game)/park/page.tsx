@@ -18,6 +18,7 @@ import {
 } from "@/components/pk";
 import { ParkScene, PARK_CAPACITY, type ParkPet } from "@/components/park/park-scene";
 import { ParkWaves } from "@/components/park/park-waves";
+import { ParkOpened } from "@/components/park/park-opened";
 import { CareActionType } from "@/lib/game/enums";
 import { CARE_SEEN, MOOD_LABEL, SPECIES_LABEL, SPECIES_SKY, petLook } from "@/lib/game/appearance";
 import { formatAgo } from "@/lib/utils/format";
@@ -101,6 +102,7 @@ export default async function ParkPage({ searchParams }: { searchParams: Promise
 
   return (
     <Screen>
+      <ParkOpened />
       <ScreenBar>
         <div>
           <h1 className="display-l">Park</h1>

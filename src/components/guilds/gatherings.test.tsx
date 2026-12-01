@@ -5,33 +5,45 @@ import type { ChainEvent, ChainPoll } from "@/lib/solana/accounts";
 import { GATHERING_LIMITS } from "@/lib/solana/program";
 import { GuildGatherings } from "./gatherings";
 
+const sends = vi.hoisted(() => ({ act: vi.fn(), record: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
+vi.mock("@/lib/analytics/events", () => ({ record: sends.record }));
 vi.mock("@/lib/companion/use-companion", () => ({
   useCompanion: () => ({
     ready: true, owner: "owner", canSign: true,
-    owned: [{ pet: { address: "pet", name: "Miso" }, member: { guild: "guild" } }],
+    owned: [{ pet: { address: PET, name: "Miso" }, member: { guild: GUILD } }],
   }),
 }));
 vi.mock("@/lib/solana/browser-client", () => ({ rpc: {} }));
+vi.mock("@/lib/solana/pda", () => ({
+  deriveMemberPda: () => ({ address: "4tRrTMvVN2qFyEnUcCTTCUUUTvK4rctgbLdhLdEMSMvf" }),
+  deriveRsvpPda: () => ({ address: "G1rX7waSkiFWy4MpKBupo2iLqXMjmiDSHEaty4TtCMy" }),
+  deriveBallotPda: () => ({ address: "11111111111111111111111111111111" }),
+  deriveEventPda: () => ({ address: "11111111111111111111111111111111" }),
+  derivePollPda: () => ({ address: "11111111111111111111111111111111" }),
+}));
 vi.mock("@/lib/solana/use-send", () => ({
-  usePawketSend: () => ({ busy: false, act: vi.fn() }),
+  usePawketSend: () => ({ busy: false, act: sends.act }),
   useSponsor: () => ({ data: { available: true } }),
   rentWaits: () => false,
 }));
 vi.mock("@solana/react", () => ({
-  useRequest: () => ({ data: { rsvps: [{ event: "event", pet: "pet", came: false }], voted: new Map() }, status: "success", refresh: vi.fn() }),
+  useRequest: () => ({ data: { rsvps: [{ event: EVENT, pet: PET, came: false }], voted: new Map() }, status: "success", refresh: vi.fn() }),
 }));
 
 const initial = Date.UTC(2026, 9, 30, 12) / 1000;
-const guild = { address: "guild", name: "Cloud Nine", founderPet: "other-pet" };
+const PET = "4tRrTMvVN2qFyEnUcCTTCUUUTvK4rctgbLdhLdEMSMvf" as Address;
+const GUILD = "G1rX7waSkiFWy4MpKBupo2iLqXMjmiDSHEaty4TtCMy" as Address;
+const EVENT = "11111111111111111111111111111111" as Address;
+const guild = { address: GUILD, name: "Cloud Nine", founderPet: "other-pet" };
 const event: ChainEvent = {
-  address: "event" as Address, guild: "guild" as Address, creator: "owner" as Address,
+  address: EVENT, guild: GUILD, creator: "owner" as Address,
   id: 0, createdAt: initial, startsAt: initial + GATHERING_LIMITS.checkInEarlySeconds + 60,
   endsAt: initial + GATHERING_LIMITS.checkInEarlySeconds + 120,
   going: 1, came: 0, title: "Cloud picnic", note: "",
 };
 const poll: ChainPoll = {
-  address: "poll" as Address, guild: "guild" as Address, creator: "owner" as Address,
+  address: EVENT, guild: GUILD, creator: "owner" as Address,
   id: 0, createdAt: initial, closesAt: initial + 120,
   votes: [0, 0], question: "Where next?", options: ["Garden", "Beach"],
 };
@@ -39,6 +51,8 @@ const poll: ChainPoll = {
 beforeEach(() => {
   vi.useFakeTimers();
   vi.setSystemTime(initial * 1000);
+  sends.act.mockReset().mockResolvedValue({ outcome: "confirmed" });
+  sends.record.mockReset();
 });
 afterEach(() => {
   cleanup();
@@ -59,6 +73,34 @@ it("shows check-in exactly when the early window opens without polling each seco
   act(() => vi.advanceTimersByTime(1));
   expect(screen.getByRole("button", { name: "Check in Miso" })).toBeEnabled();
   expect(vi.getTimerCount()).toBe(1);
+});
+
+it("counts a confirmed check-in, and never a failed one", async () => {
+  vi.setSystemTime(event.startsAt * 1000);
+  render(<GuildGatherings guild={guild} events={[event]} polls={[]} />);
+  await act(async () => {
+    fireEvent.click(screen.getByRole("button", { name: "Check in Miso" }));
+    await Promise.resolve();
+    await Promise.resolve();
+  });
+  expect(sends.record).toHaveBeenCalledWith({ name: "gathering_checked_in" });
+  sends.record.mockClear();
+  sends.act.mockResolvedValueOnce(null);
+  await act(async () => {
+    fireEvent.click(screen.getByRole("button", { name: "Check in Miso" }));
+    await Promise.resolve();
+    await Promise.resolve();
+  });
+  expect(sends.record).not.toHaveBeenCalled();
+});
+
+it("fills the plan from a weekly ritual without sending it", () => {
+  render(<GuildGatherings guild={{ ...guild, founderPet: PET }} events={[]} polls={[]} />);
+  fireEvent.click(screen.getByText("Plan an event"));
+  fireEvent.click(screen.getByRole("button", { name: /Feeding Circle Friday/ }));
+  expect(screen.getByLabelText("What it is")).toHaveValue("Feeding Circle Friday");
+  expect(screen.getByLabelText("A line about it")).toHaveValue("Bring a bowl and a story. One hour together, wherever you are.");
+  expect(sends.act).not.toHaveBeenCalled();
 });
 
 it("moves an event into Before at endsAt and removes check-in", () => {

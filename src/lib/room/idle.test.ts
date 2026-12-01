@@ -41,4 +41,25 @@ describe("idleNote", () => {
       }
     }
   });
+
+  it("lets the season speak in the pet's own temperament", () => {
+    for (const personality of Object.values(PetPersonality)) {
+      const winter = idleNote({ name: "Scout", personality, awayMs: 8 * HOUR, season: "winter" });
+      const autumn = idleNote({ name: "Scout", personality, awayMs: 8 * HOUR, season: "autumn" });
+      expect(winter).toContain("Scout");
+      expect(winter).toMatch(/snow|warmest corner/i);
+      expect(autumn).toContain("Scout");
+      expect(autumn).toMatch(/leaf|leaves|wind|sun/i);
+      expect(winter).not.toBe(autumn);
+    }
+  });
+
+  it("still says nothing about a short absence in a season", () => {
+    expect(idleNote({ name: "Scout", personality: PetPersonality.Cozy, awayMs: 3 * HOUR, season: "winter" })).toBeNull();
+  });
+
+  it("is deterministic for the same season and temperament", () => {
+    const input = { name: "Scout", personality: PetPersonality.Mischief, awayMs: 8 * HOUR, season: "winter" as const };
+    expect(idleNote(input)).toBe(idleNote(input));
+  });
 });

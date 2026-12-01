@@ -70,6 +70,12 @@ async function finishCatch() {
   fireEvent.click(await screen.findByRole("button", { name: "Finish Catch" }));
 }
 
+it("says today's round is shared, and when the day turns", () => {
+  render(<PlaygroundScreen />);
+  fireEvent.click(screen.getByRole("button", { name: "Play Catch, today's round" }));
+  expect(screen.getByText(/The same round for every pet today/)).toBeVisible();
+});
+
 it.each(["pawket.best.v1", "pawket.daily.v1"])("reports a failed %s write without hiding a saved pet round", async (failedKey) => {
   const store = Storage.prototype.setItem;
   vi.spyOn(Storage.prototype, "setItem").mockImplementation(function (this: Storage, key, value) {

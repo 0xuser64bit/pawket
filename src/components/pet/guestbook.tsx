@@ -9,10 +9,9 @@ import { WalletSheet } from "@/components/wallet/wallet-sheet";
 import { getPublicEnv } from "@/config/env";
 import { useConnected } from "@/lib/solana/browser-client";
 import { explorerAddressUrl } from "@/lib/solana/cluster";
-import { getWaveInstruction } from "@/lib/solana/instructions";
-import { deriveGuestbookPda } from "@/lib/solana/pda";
 import { rentWaits, usePawketSend, useSponsor } from "@/lib/solana/use-send";
 import { formatUtcDate } from "@/lib/utils/format";
+import { waveAt } from "./wave";
 
 export function Guestbook({
   pet,
@@ -42,10 +41,7 @@ export function Guestbook({
   const wavedToday = me !== null && recent.some((mark) => mark.visitor === me && Math.floor(mark.at / 86_400) === today);
 
   async function wave() {
-    const guestbook = (await deriveGuestbookPda(pet)).address;
-    const result = await sender.act(`Wave at ${name}`, ({ owner: visitor, payer }) => [
-      getWaveInstruction({ visitor, payer, pet, guestbook }),
-    ]);
+    const result = await waveAt(sender, pet, name);
     if (result?.outcome === "confirmed") {
       onWaved?.();
       router.refresh();

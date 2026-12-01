@@ -11,6 +11,8 @@ import { PERSONALITY_LABEL, SPECIES_LABEL, petLook } from "@/lib/game/appearance
 import { PetSpecies } from "@/lib/game/enums";
 import { calculateLevelFromXp } from "@/lib/game/math";
 import type { ScoreCardInput } from "@/lib/play/share";
+import { badgeFacts } from "@/lib/pet/badge-facts";
+import { storyFor } from "@/lib/pet/story";
 import { projectGuestPet } from "@/lib/guest/pet";
 import { toCompanionRecord, type ChainGuild, type PetOnChain } from "@/lib/solana/accounts";
 import { iconPath } from "@/components/pk/icon";
@@ -57,9 +59,9 @@ const SPECIES_LOOKS: Look[] = [
   { form: "bun", temper: "cozy", feeling: "happy", wearing: null },
 ];
 
-function lookOf(onChain: PetOnChain): Look {
+function lookOf(onChain: PetOnChain, now: Date = new Date()): Look {
   const record = toCompanionRecord(onChain);
-  const { form, temper, feeling, wearing } = petLook(record, projectGuestPet(record).mood);
+  const { form, temper, feeling, wearing } = petLook(record, projectGuestPet(record, now).mood);
   return { form, temper, feeling, wearing };
 }
 
@@ -323,14 +325,15 @@ const SPECIES_LOOK: Record<PetSpecies, Look> = {
 };
 
 /**
- * A live badge for a pet kept on Solana: its portrait, level, care count and
- * best run, read from the record at draw time. Small enough to sit on a page
- * of the owner's own, and honest about being a snapshot: it is drawn from a
- * read, never from a promise of the future.
+ * A live badge for a pet kept on Solana: its portrait, level, mood, day, run
+ * and care count, read from the record at draw time. Small enough to sit on a
+ * page of the owner's own, and honest about being a snapshot: it is drawn from
+ * a read, never from a promise of the future.
  */
-export async function petBadge(onChain: PetOnChain): Promise<ImageResponse> {
-  const { pet, passport } = onChain;
-  const look = { ...lookOf(onChain), feeling: "happy" as const };
+export async function petBadge(onChain: PetOnChain, now: Date = new Date()): Promise<ImageResponse> {
+  const { pet } = onChain;
+  const facts = badgeFacts(onChain, now);
+  const look = lookOf(onChain, now);
   const name = pet.name;
   return new ImageResponse(
     (
@@ -351,11 +354,20 @@ export async function petBadge(onChain: PetOnChain): Promise<ImageResponse> {
       >
         <Pocket look={look} size={288} />
         <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", height: 288, width: 380 }}>
-          <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+          <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
             <div style={{ fontFamily: "Fraunces", fontSize: nameSize(name, [72, 56, 44]), lineHeight: 1.05 }}>{name}</div>
-            <div style={{ fontSize: 30, color: DAYLIGHT["trim-cloth"] }}>
-              {`Level ${calculateLevelFromXp(pet.xp)} · ${passport.careCount} ${passport.careCount === 1 ? "care" : "cares"} · best run ${passport.bestStreak} ${passport.bestStreak === 1 ? "day" : "days"}`}
+            <div style={{ fontSize: 28, lineHeight: 1.2, color: DAYLIGHT["trim-cloth"] }}>
+              {`Level ${facts.level} · ${facts.mood}`}
             </div>
+            <div style={{ fontSize: 24, lineHeight: 1.2, color: DAYLIGHT["trim-cloth"] }}>
+              {[facts.day, facts.stage].filter(Boolean).join(" · ")}
+            </div>
+            <div style={{ fontSize: 24, lineHeight: 1.2, color: DAYLIGHT["trim-cloth"] }}>
+              {`${facts.run} · ${facts.cares}`}
+            </div>
+            {facts.best ? (
+              <div style={{ fontSize: 20, lineHeight: 1.2, color: DAYLIGHT["trim-cloth"] }}>{facts.best}</div>
+            ) : null}
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -419,6 +431,102 @@ export async function scoreCard(card: ScoreCardInput): Promise<ImageResponse> {
       </div>
     ),
     { ...WIDE, fonts: await brandFonts() },
+  );
+}
+
+/**
+ * A shareable view of the life so far. It draws only lifetime totals the
+ * Passport already holds; it never turns the eight-care ring into a
+ * month-by-month history it cannot support.
+ */
+export async function storyCard(
+  onChain: PetOnChain,
+  extras: { waves: number; guildName?: string | null; guildSince?: string | null },
+  now: Date = new Date(),
+): Promise<ImageResponse> {
+  const { pet, passport } = onChain;
+  const story = storyFor(
+    {
+      name: pet.name,
+      createdAt: new Date(pet.birthTimestamp * 1000).toISOString(),
+      careCount: passport.careCount,
+      plays: passport.plays,
+      bestStreak: passport.bestStreak,
+      waves: extras.waves,
+      guildName: extras.guildName,
+      guildSince: extras.guildSince,
+    },
+    now,
+  );
+  const facts = badgeFacts(onChain, now);
+  const marks = [
+    facts.day,
+    facts.stage,
+    facts.cares,
+    passport.plays > 0 ? `${passport.plays} ${passport.plays === 1 ? "round" : "rounds"}` : null,
+    extras.waves > 0 ? `${extras.waves} ${extras.waves === 1 ? "wave" : "waves"}` : null,
+  ].filter((value): value is string => Boolean(value));
+  const look = lookOf(onChain, now);
+  return new ImageResponse(
+    (
+      <div
+        style={{
+          display: "flex",
+          width: "100%",
+          height: "100%",
+          alignItems: "center",
+          justifyContent: "center",
+          background: SKY[look.form],
+          fontFamily: "Hanken Grotesk",
+          color: DAYLIGHT.edge,
+        }}
+      >
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: 56,
+            width: 1064,
+            height: 486,
+            padding: "40px 64px",
+            background: DAYLIGHT.surface,
+            border: `8px solid ${DAYLIGHT.edge}`,
+            borderRadius: 48,
+            boxShadow: `14px 14px 0 ${DAYLIGHT.edge}`,
+          }}
+        >
+          <Pocket look={look} size={300} />
+          <div style={{ display: "flex", flexDirection: "column", width: 600 }}>
+            <div style={{ fontSize: 22, letterSpacing: 3, color: DAYLIGHT["trim-cloth"] }}>THE STORY SO FAR</div>
+            <div style={{ fontFamily: "Fraunces", fontSize: nameSize(pet.name, [64, 52, 42]), lineHeight: 1.05, marginTop: 10 }}>
+              {pet.name}
+            </div>
+            <div style={{ fontSize: 23, lineHeight: 1.3, color: DAYLIGHT["trim-cloth"], marginTop: 12 }}>{story.lead}</div>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 18 }}>
+              {marks.map((text) => <Fragment key={text}>{mark(text, 20)}</Fragment>)}
+            </div>
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                marginTop: "auto",
+                paddingTop: 18,
+                borderTop: `3px dashed ${DAYLIGHT["trim-cloth"]}`,
+              }}
+            >
+              <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={pawImage(34)} width={34} height={34} alt="" />
+                <div style={{ fontFamily: "Fraunces", fontSize: 26 }}>Pawket</div>
+              </div>
+              <div style={{ fontSize: 18, letterSpacing: 1.5, color: DAYLIGHT["trim-cloth"] }}>KEPT ON SOLANA</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    ),
+    { width: 1200, height: 630, fonts: await brandFonts() },
   );
 }
 

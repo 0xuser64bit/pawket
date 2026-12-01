@@ -17,6 +17,8 @@ export type PawketEvent =
   | { name: "round_finished"; where: Where; game: GameId }
   | { name: "round_shared"; game: GameId }
   | { name: "photo_taken" }
+  | { name: "park_opened" }
+  | { name: "gathering_checked_in" }
   | { name: "home_opened"; petAge: Days; sinceCare: Days | "never" }
   | { name: "keep_started" }
   | { name: "keep_blocked"; reason: "no-wallet" | "needs-wallet" | "name-taken" }
@@ -86,6 +88,7 @@ export function record(event: PawketEvent): void {
 }
 
 const OPENED_KEY = "pawket.counted-day";
+const PARK_KEY = "pawket.park-day";
 
 export function recordHomeOpened(pets: readonly GuestPet[], now = Date.now()): void {
   if (!counting() || pets.length === 0) return;
@@ -99,6 +102,19 @@ export function recordHomeOpened(pets: readonly GuestPet[], now = Date.now()): v
   const born = Math.min(...pets.map((pet) => Date.parse(pet.createdAt)));
   const cared = Math.max(...pets.flatMap((pet) => Object.values(pet.lastActionAt).flatMap((at) => (at ? [Date.parse(at)] : []))));
   record({ name: "home_opened", petAge: daysBucket(now - born), sinceCare: Number.isFinite(cared) ? daysBucket(now - cared) : "never" });
+}
+
+/** One Park day per device, like Home's once-a-day open; never a pet or an address. */
+export function recordParkOpened(now = Date.now()): void {
+  if (!counting()) return;
+  const day = new Date(now).toISOString().slice(0, 10);
+  try {
+    if (window.localStorage.getItem(PARK_KEY) === day) return;
+    window.localStorage.setItem(PARK_KEY, day);
+  } catch {
+    return;
+  }
+  record({ name: "park_opened" });
 }
 
 const ADDRESS = /[1-9A-HJ-NP-Za-km-z]{32,88}/g;

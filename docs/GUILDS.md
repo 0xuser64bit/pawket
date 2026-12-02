@@ -19,9 +19,16 @@ Pawket Wallet. Eligible fees and account rent are sponsored while
 available; rent-bearing actions wait when sponsorship is unavailable.
 
 `/guilds` reads guilds from chain and orders them by member count, excluding
-test and delisted guilds. `/guilds/[slug]` reads its pets and Passport totals;
-`/guilds/new` creates one. A pet's Passport links its guild. There is no
-pre-founding approval workflow or off-chain membership database.
+test and delisted guilds. `/guilds/[slug]` reads its pets and Passport totals,
+and shows who has played today's shared round from each pet's own
+`last_play_day`; it is presence, never a score or a leaderboard. `/guilds/new`
+creates one. A pet's Passport links its guild. There is no pre-founding
+approval workflow or off-chain membership database.
+
+The founder's plan sheet offers weekly ritual starters (Feeding Circle
+Friday, Hop-together day, Window watch). Choosing one fills the title, note,
+duration and the next local start; it sends nothing until the founder signs
+`Plan it`. The starters are UI presets, not program data.
 
 A slug is first come, first served. The program refuses `RESERVED_SLUGS`
 (`new`, the create route), mirrored as `GUILD_LIMITS.reserved`.

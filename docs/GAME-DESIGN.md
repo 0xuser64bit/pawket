@@ -40,7 +40,7 @@ Per hour: hunger **2.5**, happiness **1.8**, energy **1.5**, hygiene **1.2** (`S
 
 ## Passport
 
-`PetPassport` PDA (`[passport, pet]`) holds the UTC-day streak and best streak, care and round counts, an event count, and a ring of the last eight cares. `/pet/<address>` renders it from chain for anyone. Stickers are derived from the record without separate entitlement state. A browser pet's record is local-only and labeled as such.
+`PetPassport` PDA (`[passport, pet]`) holds the UTC-day streak and best streak, care and round counts, an event count, and a ring of the last eight cares. `/pet/<address>` renders it from chain for anyone. Stickers are derived from the record without separate entitlement state. A browser pet's record is local-only and labeled as such. A pet's life stage and day count derive from its adoption date (`src/lib/game/lifestage.ts`), the same way for a local record and a chain one; nothing is stored and nothing in it can reach a vital, XP or a score. A pet's tell and favourite thing are read from its own care log (`src/lib/game/traits.ts`), in the same derived way: temperament and the care it keeps choosing produce words only, never a change to the record. A chain pet's tell reads the eight recorded cares, so the Passport calls it "lately". A month, a hundred days and each year since adoption are occasions (`src/lib/game/occasion.ts`) read from the same date; the Home card and the heart it offers change nothing. The Passport's story so far (`src/lib/pet/story.ts`) is the same discipline in narrative: it names the lifetime totals and the stage the record already holds, and never invents a month-by-month history from the eight-care ring.
 
 ## Local record
 
@@ -63,7 +63,7 @@ does not already grant.
 2. Care as needed → XP + Passport entries; each action has its own cooldown.
 3. Finish one playground round → +25 XP once per pet per UTC day. The care checklist grants no extra reward.
 4. Streak: consecutive-active-days counter (timezone-safe: UTC day boundaries, inject `now`); streak break is forgiving copy ("Come back anytime — no penalties").
-5. Share a playground score as text and a link, or use Home's Photo tool to
+5. Share a playground score as a drawn card with the link, or use Home's Photo tool to
    capture the room with the selected frame. A new level is announced after care.
 
 ## Playground

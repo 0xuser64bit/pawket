@@ -30,6 +30,7 @@ export function ShareButton({
   text,
   image,
   full = false,
+  onShare,
 }: {
   name: string;
   label?: string;
@@ -37,6 +38,7 @@ export function ShareButton({
   text?: string;
   image?: string;
   full?: boolean;
+  onShare?: () => void;
 }) {
   const [link, setLink] = useState<string | null>(null);
   const [said, setSaid] = useState<string>();
@@ -75,20 +77,25 @@ export function ShareButton({
     setBusy(true);
     setSaid(undefined);
     const words = text ?? title;
+    let shared = false;
     try {
       if (inAndroidApp()) {
         let answer = picture ? await shareCard({ data: await dataUrlOf(picture), name: file, title, url: link, text: words }) : null;
         if (!answer || answer.reason === "unknown") answer = await shareLink({ url: link, title, ...(text ? { text } : {}) });
-        if (!answer.ok) setSaid("The share sheet did not open. Copy the link instead.");
+        if (answer.ok) shared = true;
+        else setSaid("The share sheet did not open. Copy the link instead.");
       } else if (picture && navigator.canShare?.({ files: [picture] })) {
         await navigator.share({ files: [picture], title, text: `${words} ${link}` });
+        shared = true;
       } else {
         await navigator.share({ url: link, title, ...(text ? { text } : {}) });
+        shared = true;
       }
     } catch (error) {
       if ((error as { name?: unknown } | null)?.name !== "AbortError") setSaid("The link could not be shared. Copy it instead.");
     } finally {
       setBusy(false);
+      if (shared) onShare?.();
     }
   }
 
@@ -99,6 +106,7 @@ export function ShareButton({
       setSaid(undefined);
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2000);
+      onShare?.();
     } catch {
       setSaid("This browser did not copy it. Select the link above and copy it from there.");
     }

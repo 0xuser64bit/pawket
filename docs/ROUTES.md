@@ -16,9 +16,10 @@ route group and never appears in a URL.
 | `/profile` | Player name and look, pets shelf; `?tab=pets\|wardrobe\|stickers\|settings` selects a shelf |
 | `/wallet` | Pawket Wallet setup, device link, deposits, withdrawals and chain-read history |
 | `/playground` | Catch, Hop, Copy and Pairs; daily rounds and practice; explicit recording for chain pets |
-| `/park` | Chain discovery: sixteen most cared-for pets, `?all=1` for the full list |
+| `/park` | Chain discovery: a twelve-pet scene and eighteen cards, `?all=1` for the full list; a daily neighbour window with waves |
 | `/pet/[id]` | Public chain Passport if `id` is an address; otherwise a device-local pet record |
 | `/pet/[id]/visit` | A chain pet's visit room, emotes and guestbook wave |
+| `/pet/[id]/print` | Print-at-home story card and the live record link |
 | `/market` | Fixed-price cosmetic shelves, search and the room's things; chain-read closet |
 | `/pulse` | Public counts derived from program accounts |
 | `/guilds` | Guild discovery, excluding test and delisted entries |
@@ -56,6 +57,9 @@ is not permission to skip the shared send path.
 | GET | `/api/actions/icon` | Action image, optionally for `?pet=` |
 | GET / POST | `/api/keepsake/[pet]` | Live metadata / owner-only creation preparation |
 | GET | `/api/keepsake/[pet]/card` | Portrait and record-derived card image |
+| GET | `/api/pet/[pet]/badge` | Live badge image (portrait, level, mood, day, run, cares) for a pet kept on Solana, for embedding on other pages |
+| GET | `/api/pet/[pet]/story` | Shareable life-so-far card built from the Passport's lifetime totals |
+| GET | `/api/play/card` | A shareable card for one finished daily round, drawn only from the round's own parameters |
 | GET | `/api/keepsake/collection` | Collection metadata |
 | GET | `/api/coins/[slug]/quote` | Curve or verified DAMM v2 quote plus a short-lived server token |
 | GET | `/api/coins/[slug]/position` | `?account=` locked positions and unclaimed fees |
@@ -106,6 +110,9 @@ The `/inventory` page redirects to `/profile#shelf`, or to
 - Park's independent pet and guild scans run together; a failed guild scan
   does not hide the pets. Delisted guild records remain addressable with the
   product boundary explained, even after discovery stops promoting them.
+  Three neighbours are chosen from that same pet read by the UTC day; their
+  guestbooks are read only after a wallet connects, and a failed guestbook
+  read withholds the wave rather than guessing.
 
 For a new page, wire loading, empty, failed-read and narrow-screen behavior
 before adding navigation. See [Design](DESIGN.md) and [Testing](TESTING.md).

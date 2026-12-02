@@ -7,6 +7,7 @@ import {
   Button,
   ButtonLink,
   Card,
+  Chip,
   Columns,
   EmptyState,
   Meter,
@@ -26,6 +27,7 @@ import {
   petLook,
 } from "@/lib/game/appearance";
 import { projectGuestPet, streakAsOf, type GuestPet } from "@/lib/guest/pet";
+import { lifeStageView } from "@/lib/game/lifestage";
 import { removePet } from "@/lib/guest/storage";
 import { usePets } from "@/lib/guest/use-pets";
 import { formatLocalDate, nameHeadingClass } from "@/lib/utils/format";
@@ -74,6 +76,7 @@ export function PetScreen({ id }: { id: string }) {
   const projected = projectGuestPet(pet);
   const streak = streakAsOf(pet.streak, new Date());
   const worn = findWearable(pet.wearing);
+  const life = lifeStageView(pet.createdAt, new Date());
   const history = [...pet.careLog].reverse();
   const streakReadout =
     streak.count === 0 ? "0 days" : `${streak.count} ${streak.count === 1 ? "day" : "days"}`;
@@ -106,7 +109,15 @@ export function PetScreen({ id }: { id: string }) {
                 <p className="body-sm pk-muted" style={{ marginTop: "var(--space-1)" }}>
                   {SPECIES_LABEL[pet.species]} · {PERSONALITY_LABEL[pet.personality]} · adopted{" "}
                   {formatLocalDate(pet.createdAt)}
+                  {life ? ` · Day ${life.dayCount} together` : ""}
                 </p>
+                {life ? (
+                  <div style={{ marginTop: "var(--space-2)" }}>
+                    <span title={life.stage.says}>
+                      <Chip label={life.stage.label} tone="sprout" icon="home" />
+                    </span>
+                  </div>
+                ) : null}
               </div>
               <ButtonLink label="Dress" href="/profile?tab=wardrobe#shelf" icon="spark" size="sm" tone="quiet" />
             </div>

@@ -2,7 +2,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 const sent = vi.hoisted(() => vi.fn());
 vi.mock("@vercel/analytics", () => ({ track: sent }));
-import { counting, daysBucket, plainUrl, record, type PawketEvent } from "./events";
+import { counting, daysBucket, plainUrl, record, recordParkOpened, type PawketEvent } from "./events";
 
 const nav = navigator as Navigator & { globalPrivacyControl?: boolean };
 beforeEach(() => { window.localStorage.clear(); sent.mockReset(); });
@@ -36,12 +36,25 @@ it("keeps every Solana address and query out of a page's address", () => {
   expect(plainUrl("https://pawket.world/guilds/window-seat")).toBe("https://pawket.world/guilds/window-seat");
 });
 
+it("counts one Park day per device, not every visit", () => {
+  recordParkOpened(Date.parse("2026-12-01T10:00:00.000Z"));
+  recordParkOpened(Date.parse("2026-12-01T18:00:00.000Z"));
+  expect(sent).toHaveBeenCalledTimes(1);
+  expect(sent).toHaveBeenCalledWith("park_opened", {});
+  recordParkOpened(Date.parse("2026-12-02T00:01:00.000Z"));
+  expect(sent).toHaveBeenCalledTimes(2);
+});
+
 it("can carry nothing that names a player: every property is one of a few fixed words", () => {
   const events: PawketEvent[] = [
     { name: "home_opened", petAge: "30+", sinceCare: "never" },
     { name: "send_outcome", kind: "coin", outcome: "needs-wallet" },
     { name: "device_link_failed", reason: "webview" },
     { name: "round_finished", where: "solana", game: "pairs" },
+    { name: "round_shared", game: "hop" },
+    { name: "photo_taken" },
+    { name: "park_opened" },
+    { name: "gathering_checked_in" },
   ];
   for (const event of events) {
     record(event);

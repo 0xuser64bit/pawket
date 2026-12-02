@@ -11,6 +11,9 @@ import {
   petLook,
 } from "@/lib/game/appearance";
 import { projectGuestPet, streakAsOf } from "@/lib/guest/pet";
+import { lifeStageView } from "@/lib/game/lifestage";
+import { favouriteFor } from "@/lib/game/traits";
+import { storyFor } from "@/lib/pet/story";
 import { toCompanionRecord, type ChainGuestbook, type ChainGuild, type PetOnChain } from "@/lib/solana/accounts";
 import { GuildCrest } from "@/components/guilds/guild-crest";
 import { NavLink as Link } from "@/components/pk/nav-link";
@@ -21,8 +24,10 @@ import type { Keepsake } from "@/server/keepsake";
 import { Guestbook } from "./guestbook";
 import { KeepsakeCard } from "./keepsake";
 import { OwnerActions } from "./owner-actions";
+import { PetTell } from "./pet-tell";
 import { ShareButton } from "./share-button";
 import { StickerStrip } from "./sticker-strip";
+import { StoryCard } from "./story";
 
 const days = (count: number) => `${count} ${count === 1 ? "day" : "days"}`;
 
@@ -34,6 +39,7 @@ export function Passport({
   guild = null,
   guestbook = null,
   gatherings = 0,
+  badge = null,
 }: {
   gatherings?: number;
   onChain: PetOnChain;
@@ -42,12 +48,28 @@ export function Passport({
   now: Date;
   keepsake: Keepsake | null;
   canKeep: boolean;
+  badge?: string | null;
 }) {
   const { pet, passport } = onChain;
   const record = toCompanionRecord(onChain);
   const projected = projectGuestPet(record, now);
   const streak = streakAsOf(record.streak, now);
   const worn = findWearable(record.wearing);
+  const life = lifeStageView(record.createdAt, now);
+  const favourite = favouriteFor(record.careLog);
+  const story = storyFor(
+    {
+      name: pet.name,
+      createdAt: record.createdAt,
+      careCount: passport.careCount,
+      plays: passport.plays,
+      bestStreak: passport.bestStreak,
+      waves: guestbook?.waves ?? 0,
+      guildName: guild?.name ?? null,
+      guildSince: onChain.member ? new Date(onChain.member.joinedAt * 1000).toISOString() : null,
+    },
+    now,
+  );
   const cluster = getPublicEnv().solanaCluster;
   const history = [...record.careLog].reverse();
 
@@ -75,10 +97,14 @@ export function Passport({
               </h1>
               <p className="body-sm pk-muted" style={{ marginTop: "var(--space-1)" }}>
                 {SPECIES_LABEL[pet.species]} · {PERSONALITY_LABEL[pet.personality]} · adopted {formatUtcDate(record.createdAt)}
+                {life ? ` · Day ${life.dayCount} together` : ""}
               </p>
+              <PetTell name={pet.name} personality={pet.personality} careLog={record.careLog} />
             </div>
             <Row gap={2} wrap>
               <Chip label="On Solana" tone="pool" icon="check" />
+              {life ? <span title={life.stage.says}><Chip label={life.stage.label} tone="sprout" icon="home" /></span> : null}
+              {favourite ? <Chip label={`Lately: ${favourite}`} icon="heart" /> : null}
               {worn ? <Chip label={worn.name} icon={worn.icon} /> : null}
             </Row>
             {guild ? (
@@ -95,16 +121,20 @@ export function Passport({
             <div className="pk-acts">
               <OwnerActions owner={pet.owner} address={pet.address} name={pet.name} />
               <ButtonLink label={`Visit ${pet.name}`} href={`/pet/${pet.address}/visit`} icon="home" tone="quiet" size="sm" transitionTypes={["nav-forward"]} />
+              <ButtonLink label="Print a card" href={`/pet/${pet.address}/print`} icon="doc" tone="quiet" size="sm" transitionTypes={["nav-forward"]} />
               <ShareButton
                 name={pet.name}
-                label={`Share ${pet.name}'s record`}
-                text={`${pet.name}, a ${SPECIES_LABEL[pet.species].toLowerCase()} kept on Solana in Pawket. Wave hello.`}
+                label={`Share ${pet.name}'s story`}
+                text={`${pet.name}, a ${SPECIES_LABEL[pet.species].toLowerCase()} kept on Solana in Pawket.${life ? ` ${life.dayCount} days together.` : ""}`}
+                image={`/api/pet/${pet.address}/story`}
               />
             </div>
           </div>
         }
         second={
           <>
+            <StoryCard story={story} />
+
             <Card>
               <Stack gap={3}>
                 <Meter
@@ -188,6 +218,13 @@ export function Passport({
                   <div className="pk-receipt__row">
                     <span className="pk-receipt__k">Events</span>
                     <span className="pk-receipt__v">{passport.eventCount}</span>
+                  </div>
+                  <div className="pk-receipt__rule" />
+                  <div className="pk-receipt__row" style={{ flexDirection: "column", alignItems: "stretch", gap: "var(--space-2)" }}>
+                    <span className="pk-receipt__k">A live badge, for a page of yours</span>
+                    <span className="pk-receipt__v" style={{ textAlign: "left", overflowWrap: "anywhere" }}>
+                      {badge}
+                    </span>
                   </div>
                 </div>
                 <p className="body-sm pk-muted">

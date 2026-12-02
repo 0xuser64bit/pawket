@@ -29,6 +29,17 @@ round can maintain the streak; completing the checklist has no extra reward.
 The game counts UTC days, and the screen tells you when the next day starts
 in your local time. You can always come back after missing a day.
 
+The room's title line counts your days together, one at a time. On their
+record page, that count grows into a stage — Brand new, Settling in,
+Homegrown, Rooted, an Old friend — read from the day they came home.
+A month, a hundred days and each year since adoption are marked on Home
+with a heart and a moment; like the stage, the occasion is read from the
+adoption date and grants nothing.
+
+Come back after a few hours away and they meet you at the door with a word
+about what they got up to while you were out — a story in their temperament's
+voice, and only that. It changes nothing on the record.
+
 - **Say** plays an emote; tap your pet for a boop.
 - **Decor** changes the room's things. Most are free; some come with a Market room.
 - **Photo** captures the room with a pose and frame when it is ready.

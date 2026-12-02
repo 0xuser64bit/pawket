@@ -20,7 +20,7 @@ import {
   type MeshToonMaterial,
 } from "three";
 import type { Sky } from "@/components/pk";
-import { AUTUMN, DECOR_SLOTS, type DecorSlot, type RoomDecor } from "@/lib/room/decor";
+import { AUTUMN, DECOR_SLOTS, WINTER, type DecorSlot, type RoomDecor } from "@/lib/room/decor";
 import { SLOT_AT, buildDecor, type BuiltDecor } from "./decor";
 import { addOutline, disposeTree, toon } from "./materials";
 import { DAYLIGHT, type Tone } from "./palette";
@@ -108,6 +108,14 @@ export function buildRoom(decor?: RoomDecor): RoomSet {
     group.add(leaf);
     return leaf;
   });
+  const flakeGeometry = new CircleGeometry(0.016, 10);
+  const flakes = (["pet-cloud", "surface", "pet-cloud", "ink-inverse", "pet-cloud", "surface", "pet-cloud", "ink-inverse"] as const).map((tone) => {
+    const flake = new Mesh(flakeGeometry, new MeshBasicMaterial({ color: DAYLIGHT[tone] }));
+    flake.name = "flake";
+    flake.visible = false;
+    group.add(flake);
+    return flake;
+  });
   const glassTop = win.y + 0.06 + 0.84;
   const glassBottom = win.y + 0.06;
 
@@ -140,6 +148,7 @@ export function buildRoom(decor?: RoomDecor): RoomSet {
   const tick = (now: Date) => {
     for (const slot of DECOR_SLOTS) places[slot].built?.tick?.(now);
     const autumn = AUTUMN.has(now.getMonth());
+    const winter = WINTER.has(now.getMonth());
     const t = now.getTime() / 1000;
     leaves.forEach((leaf, i) => {
       leaf.visible = autumn;
@@ -151,6 +160,17 @@ export function buildRoom(decor?: RoomDecor): RoomSet {
         win.z + 0.012,
       );
       leaf.rotation.z = t * (0.8 + i * 0.1) + i;
+    });
+    flakes.forEach((flake, i) => {
+      flake.visible = winter;
+      if (!winter) return;
+      const fall = (t / (9 + i * 1.4) + i / flakes.length) % 1;
+      flake.position.set(
+        win.x - 0.34 + (i / (flakes.length - 1)) * 0.68 + Math.sin(t * 0.7 + i) * 0.03,
+        glassTop + 0.05 - fall * (glassTop - glassBottom + 0.1),
+        win.z + 0.012,
+      );
+      flake.rotation.z = t * (0.2 + i * 0.05);
     });
   };
   if (decor) dress(decor);

@@ -20,6 +20,7 @@ import {
   Waiting,
   WearableArt,
 } from "@/components/pk";
+import { DayTurns } from "@/components/pk/day-turns";
 import { ShareButton } from "@/components/pet/share-button";
 import { PetSwitcher } from "@/components/home/pet-switcher";
 import { getPublicEnv } from "@/config/env";
@@ -37,6 +38,8 @@ import { readPet, savePet } from "@/lib/guest/storage";
 import { getFinishRoundInstruction } from "@/lib/solana/instructions";
 import { usePawketSend, type PawketSender } from "@/lib/solana/use-send";
 import { dailySeed, keepBest, keepDaily, readBest, readDaily, type GameId } from "@/lib/play/best";
+import { GAMES } from "@/lib/play/display";
+import { scoreCardUrl } from "@/lib/play/share";
 import { useSound } from "@/lib/play/sound";
 import { useHere } from "@/lib/native/android";
 import { Obstacle, RainCloud, Star, Treat } from "./game-art";
@@ -45,13 +48,6 @@ const CatchGame = dynamic(() => import("./catch-game").then((game) => game.Catch
 const CopyGame = dynamic(() => import("./copy-game").then((game) => game.CopyGame), { loading: () => <Waiting label="Opening Copy" /> });
 const HopGame = dynamic(() => import("./hop-game").then((game) => game.HopGame), { loading: () => <Waiting label="Opening Hop" /> });
 const PairsGame = dynamic(() => import("./pairs-game").then((game) => game.PairsGame), { loading: () => <Waiting label="Opening Pairs" /> });
-
-const GAMES: Array<{ id: GameId; name: string; line: string; unit: (score: number) => string }> = [
-  { id: "catch", name: "Catch", line: "Treats fall. Move to catch them, and keep clear of the storm clouds.", unit: (n) => `${n} caught` },
-  { id: "hop", name: "Hop", line: "Run the park path and jump what is in the way. It gets quicker.", unit: (n) => `${n} points` },
-  { id: "copy", name: "Copy", line: "Your pet taps a pattern on a giant paw. Tap it back, one longer each time.", unit: (n) => `${n} copied` },
-  { id: "pairs", name: "Pairs", line: "Twelve cards, six pairs from the wardrobe. Find them all, missing as little as you can.", unit: (n) => `${n} points` },
-];
 
 type Outcome = {
   game: GameId;
@@ -240,6 +236,11 @@ export function PlaygroundScreen() {
                 <Chip label={daily ? "Today's round" : "Practice"} tone={daily ? "sun" : undefined} icon={daily ? "star" : "ball"} />
               </Row>
               <p className="body-sm pk-muted">{current.line}</p>
+              {daily ? (
+                <p className="caption pk-faint">
+                  The same round for every pet today.<DayTurns />
+                </p>
+              ) : null}
             </div>
           </div>
           <div className="pk-play">
@@ -275,6 +276,7 @@ export function PlaygroundScreen() {
                 onAgain={() => play(current.id)}
                 onPractice={() => play(current.id, false)}
                 onOther={() => setGame(null)}
+                onShare={() => record({ name: "round_shared", game: outcome.game })}
               />
             ) : (
               <Banner
@@ -430,6 +432,7 @@ function Result({
   onAgain,
   onPractice,
   onOther,
+  onShare,
 }: {
   pet: GuestPet;
   chain: PetOnChain | null;
@@ -448,8 +451,13 @@ function Result({
   onAgain: () => void;
   onPractice: () => void;
   onOther: () => void;
+  onShare: () => void;
 }) {
   const { Here } = useHere();
+  const roundGame = GAMES.find((game) => game.id === outcome.game);
+  const shareImage = roundGame
+    ? scoreCardUrl({ game: roundGame, score: outcome.score, name: pet.name, species: pet.species, day })
+    : undefined;
   const [receipt, setReceipt] = useState<{ stage: "unrecorded" | "sending" | "unknown" | "reading" | "retry" | "recorded"; signature?: string; xp: number }>({ stage: "unrecorded", xp: 0 });
   const read = useRef<AbortController | null>(null);
   const live = useRef(false);
@@ -560,7 +568,15 @@ function Result({
           <Button label="Play again" icon="ball" tone={outcome.onChain && !recorded ? "quiet" : "sprout"} full disabled={busy || (outcome.onChain && owner !== roundOwner)} onClick={outcome.daily ? onAgain : onPractice} />
           <div className="pk-result__more">
             {outcome.daily ? (
-              <ShareButton name={`${pet.name} and I`} label="Share the score" full url={new URL("/playground", getPublicEnv().appUrl).toString()} text={`${pet.name} and I played today's ${name} in Pawket (${day}): ${unit(outcome.score)}. Same round for everyone today.`} />
+              <ShareButton
+                name={`${pet.name} and I`}
+                label="Share the score"
+                full
+                url={new URL("/playground", getPublicEnv().appUrl).toString()}
+                text={`${pet.name} and I played today's ${name} in Pawket (${day}): ${unit(outcome.score)}. Same round for everyone today.`}
+                image={shareImage}
+                onShare={onShare}
+              />
             ) : null}
             <Button label="Another game" tone="quiet" full disabled={busy} onClick={onOther} />
           </div>

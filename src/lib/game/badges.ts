@@ -1,4 +1,5 @@
 import { calculateLevelFromXp } from "./math";
+import { daysSinceAdoption } from "./lifestage";
 import { CareActionType } from "./enums";
 
 export interface BadgeRecord {
@@ -6,6 +7,7 @@ export interface BadgeRecord {
   lastActionAt: Record<CareActionType, string | null>;
   streak: { best: number };
   plays: number;
+  createdAt: string;
 }
 
 export interface BadgeContext {
@@ -23,11 +25,12 @@ export interface Badge {
   how: string;
   icon: "bowl" | "ball" | "heart" | "moon" | "paw" | "spark" | "star" | "crown" | "clock" | "shield" | "guild" | "home";
   tone: BadgeTone;
-  earned: (record: BadgeRecord, context: BadgeContext) => boolean;
+  earned: (record: BadgeRecord, context: BadgeContext, now: Date) => boolean;
 }
 
 const cared = (record: BadgeRecord, action: CareActionType) => record.lastActionAt[action] !== null;
 const level = (record: BadgeRecord) => calculateLevelFromXp(record.xp);
+const age = (record: BadgeRecord, now: Date) => daysSinceAdoption(record.createdAt, now) ?? 0;
 
 export const BADGES: readonly Badge[] = [
   { id: "first-meal", name: "First meal", how: "Feed them once.", icon: "bowl", tone: "sun", earned: (r) => cared(r, CareActionType.Feed) },
@@ -46,6 +49,9 @@ export const BADGES: readonly Badge[] = [
   { id: "ten-rounds", name: "Regular", how: "Finish ten playground rounds.", icon: "star", tone: "pool", earned: (r) => r.plays >= 10 },
   { id: "three-days", name: "Three in a row", how: "Show up three days running.", icon: "clock", tone: "sprout", earned: (r) => r.streak.best >= 3 },
   { id: "one-week", name: "A week together", how: "Show up seven days running.", icon: "clock", tone: "sprout", earned: (r) => r.streak.best >= 7 },
+  { id: "one-month", name: "One month home", how: "Keep them home for a month.", icon: "home", tone: "sprout", earned: (r, _, now) => age(r, now) >= 30 },
+  { id: "hundred-days", name: "A hundred days", how: "Keep them home for a hundred days.", icon: "home", tone: "sprout", earned: (r, _, now) => age(r, now) >= 100 },
+  { id: "one-year", name: "One year home", how: "Keep them home for a year.", icon: "home", tone: "sprout", earned: (r, _, now) => age(r, now) >= 365 },
   { id: "growing-up", name: "Growing up", how: "Reach level 2.", icon: "spark", tone: "sprout", earned: (r) => level(r) >= 2 },
   { id: "best-friends", name: "Best friends", how: "Reach level 5.", icon: "spark", tone: "sprout", earned: (r) => level(r) >= 5 },
   { id: "inseparable", name: "Inseparable", how: "Reach level 10.", icon: "crown", tone: "sprout", earned: (r) => level(r) >= 10 },
@@ -56,11 +62,11 @@ export const BADGES: readonly Badge[] = [
   { id: "gathering", name: "Went to a gathering", how: "Check in at a guild's event.", icon: "guild", tone: "bloom", earned: (_, c) => (c.gatherings ?? 0) >= 1 },
 ];
 
-export function badgesFor(record: BadgeRecord, context: BadgeContext = {}): string[] {
-  return BADGES.filter((badge) => badge.earned(record, context)).map((badge) => badge.id);
+export function badgesFor(record: BadgeRecord, context: BadgeContext = {}, now: Date = new Date()): string[] {
+  return BADGES.filter((badge) => badge.earned(record, context, now)).map((badge) => badge.id);
 }
 
-export function newlyEarned(before: BadgeRecord, after: BadgeRecord, context: BadgeContext = {}): Badge[] {
-  const had = new Set(badgesFor(before, context));
-  return BADGES.filter((badge) => !had.has(badge.id) && badge.earned(after, context));
+export function newlyEarned(before: BadgeRecord, after: BadgeRecord, context: BadgeContext = {}, now: Date = new Date()): Badge[] {
+  const had = new Set(badgesFor(before, context, now));
+  return BADGES.filter((badge) => !had.has(badge.id) && badge.earned(after, context, now));
 }

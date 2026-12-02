@@ -29,7 +29,7 @@ export function StickerStrip({ name, record, context }: { name: string; record: 
         </ul>
       )}
       <p className="caption pk-faint" style={{ marginTop: "var(--space-3)" }}>
-        Read from {name}&apos;s record: earned by care, showing up and playing, never bought.
+        Read from {name}&apos;s record: earned by care, showing up, playing and staying home — never bought.
       </p>
     </Card>
   );

@@ -20,13 +20,13 @@ const consumers = [
 ] as const;
 
 describe("Minimatch security and ESLint compatibility", () => {
-  it("locks only releases fixed for GHSA-g3hv-75wg-m249", () => {
+  it("locks only releases fixed for the minimatch advisories", () => {
     const lockfile = readFileSync("pnpm-lock.yaml", "utf8");
     const versions = new Set(Array.from(lockfile.matchAll(/^ {2}minimatch@(\d+\.\d+\.\d+)/gm), (match) => match[1]));
     expect(versions.size).toBeGreaterThan(0);
     for (const version of versions) {
-      expect(Number(version.split(".")[0]), version).toBeGreaterThanOrEqual(11);
-      expect(version).not.toBe("11.0.0");
+      const [major, minor, patch] = version.split(".").map(Number);
+      expect(major > 11 || (major === 11 && minor > 0) || (major === 11 && minor === 0 && patch >= 8), version).toBe(true);
     }
   });
 
@@ -49,10 +49,15 @@ describe("Minimatch security and ESLint compatibility", () => {
 
   it("bounds optimization-level-two globparts amplification", () => {
     const { Minimatch } = requireFromEstree("minimatch");
-    const matcher = new Minimatch(`a/${"**/../b/".repeat(5)}end`, {
-      optimizationLevel: 2,
-      braceExpandMax: 8,
-    });
-    expect(matcher.globParts.length).toBeLessThanOrEqual(8);
+    try {
+      const matcher = new Minimatch(`a/${"**/../b/".repeat(5)}end`, {
+        optimizationLevel: 2,
+        braceExpandMax: 8,
+      });
+      expect(matcher.globParts.length).toBeLessThanOrEqual(8);
+    } catch (error) {
+      // 11.0.8 refuses this pattern outright; either refusal or a bound is safe.
+      expect(error).toBeInstanceOf(RangeError);
+    }
   });
 });

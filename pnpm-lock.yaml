@@ -8,11 +8,13 @@ overrides:
   bn.js: 5.2.5
   cross-spawn: 7.1.0
   jayson: 5.0.0
-  minimatch: 11.0.4
+  minimatch: 11.0.8
   rpc-websockets: 9.3.3
   source-map-js: 1.2.2
   toml: 5.0.1
   uuid: 11.1.1
+  ws@7: 7.5.14
+  ws@8: 8.23.0
 
 packageExtensionsChecksum: sha256-PP4MIMMJ/AcQoTZcRZqnxF3CiBco4T5Ai3O/6ibKcd8=
 
@@ -26,9 +28,9 @@ patchedDependencies:
   bigint-buffer@1.1.5:
     hash: de6d38284595c375b5b40aa887953d16b61b660cb4e2f56d7280b92409115d51
     path: patches/bigint-buffer@1.1.5.patch
-  minimatch@11.0.4:
-    hash: a883a9c9dfbf156bb1a37cb920c8054bc4b50191736187561e28e01903003046
-    path: patches/minimatch@11.0.4.patch
+  minimatch@11.0.8:
+    hash: a3c1fa73e198ea9f09ae9e2c7fa28e4117f2b96afc0609a668e96a2b222df090
+    path: patches/minimatch@11.0.8.patch
 
 importers:
 
@@ -566,8 +568,8 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@isaacs/nonrecursive-glob-match@1.0.3':
-    resolution: {integrity: sha512-SI7kyKHq4XXDRozw+r9GlRZkia1ZkFrpLW98r2IC2Bpr8YkFGE3fvjzmxCG0x78A++69HmDNrDvSMYBZmHGpKA==}
+  '@isaacs/nonrecursive-glob-match@1.1.0':
+    resolution: {integrity: sha512-GPm/Dbvk5RLmhRnxXIa7nTpK0xtl4E0wj0MslsuNiJ1FIROU+2+9lgUC/dgF7Ey4QCWhfEsgxilMRMCdHPfDfw==}
 
   '@jridgewell/gen-mapping@0.3.13':
     resolution: {integrity: sha512-2kkt/7niJ6MgEPxF0bYdQ6etZaA+fQvDcLKckhy1yIQOzaoKjBBjSj63/aLVjYE3qhRt5dvM+uUyfCg6UKCBbA==}
@@ -3193,7 +3195,7 @@ packages:
   isomorphic-ws@4.0.1:
     resolution: {integrity: sha512-BhBvN2MBpWTaSHdWRb/bwdZJ1WaehQ2L1KngkCkfLUGF0mAWAT1sQUQacEmQ0jXkFw/czDXPNQSL5u2/Krsz1w==}
     peerDependencies:
-      ws: '*'
+      ws: 7.5.14
 
   iterator.prototype@1.1.5:
     resolution: {integrity: sha512-H0dkQoCa3b2VEeKQBOxFph+JAbcrQdE7KC0UkqwpLmv2EC4P41QXP+rqo9wYodACiG5/WM5s9oDApTU8utwj9g==}
@@ -3481,8 +3483,8 @@ packages:
     resolution: {integrity: sha512-I9jwMn07Sy/IwOj3zVkVik2JTvgpaykDZEigL6Rx6N9LbMywwUSMtxET+7lVoDLLd3O3IXwJwvuuns8UB/HeAg==}
     engines: {node: '>=4'}
 
-  minimatch@11.0.4:
-    resolution: {integrity: sha512-/UJ1dEoVQTjPNDh6SGlUo+ueLMmoHTas4q+8yaAR/5t6nLAIiBDJtoYUh20IYleix7ehiQkgczb84PE3uzHkxg==}
+  minimatch@11.0.8:
+    resolution: {integrity: sha512-nFQuYSTVrGvysVBps5Ih+0BdnYFN/Cj3C816r6+p7yK+FHrVLGE4O4N9AFwykrlNlvM2HYt+Rad1Uiro6h88Ig==}
     engines: {node: 20 || >=22}
 
   minimist@1.2.8:
@@ -4245,8 +4247,8 @@ packages:
     resolution: {integrity: sha512-r6lPcBGxZXlIcymEu7InxDMhdW0KDxpLgoFLcguasxCaJ/SOIZwINatK9KY/tf+ZrlywOKU0UDj3ATXUBfxJXA==}
     engines: {node: '>=8'}
 
-  ws@7.5.13:
-    resolution: {integrity: sha512-rsKI6xDBFVf4r/x8XyChGK04QR/XHroxs/jUcoWvtEZM8TPU/X/uIY9B1CsSzYws9ZJb/6bbBu7dPhFW00CAoA==}
+  ws@7.5.14:
+    resolution: {integrity: sha512-u9Oi2nQ8SZnTUAf6spLLKF5TyqoG3Nbbrd4ai6Sjo4P24bycDewhQqtNMIg4bFpnpH/TD4qk4IuAVhT0HIIqug==}
     engines: {node: '>=8.3.0'}
     peerDependencies:
       bufferutil: ^4.0.1
@@ -4257,8 +4259,8 @@ packages:
       utf-8-validate:
         optional: true
 
-  ws@8.21.3:
-    resolution: {integrity: sha512-201TZ/kPWxoPr/OKWjquZR1SWKXcvxdH+e1xrx89b3YbmzLMFCLfnaG1HFIgWzJOEWZ7MvpK++odZufgYR50Rw==}
+  ws@8.23.0:
+    resolution: {integrity: sha512-wCkmX8QMOrKjgO8HW2WyDbTSGeqkocxgDzS9iR79rEAexty6/2qzilx3Ag8Tqf9ykop3irLKle0MtVn5qjVnoQ==}
     engines: {node: '>=10.0.0'}
     peerDependencies:
       bufferutil: ^4.0.1
@@ -4548,7 +4550,7 @@ snapshots:
     dependencies:
       '@eslint/object-schema': 2.1.7
       debug: 4.4.3
-      minimatch: 11.0.4(patch_hash=a883a9c9dfbf156bb1a37cb920c8054bc4b50191736187561e28e01903003046)
+      minimatch: 11.0.8(patch_hash=a3c1fa73e198ea9f09ae9e2c7fa28e4117f2b96afc0609a668e96a2b222df090)
     transitivePeerDependencies:
       - supports-color
 
@@ -4569,7 +4571,7 @@ snapshots:
       ignore: 5.3.2
       import-fresh: 3.3.1
       js-yaml: 4.3.2
-      minimatch: 11.0.4(patch_hash=a883a9c9dfbf156bb1a37cb920c8054bc4b50191736187561e28e01903003046)
+      minimatch: 11.0.8(patch_hash=a3c1fa73e198ea9f09ae9e2c7fa28e4117f2b96afc0609a668e96a2b222df090)
       strip-json-comments: 3.1.1
     transitivePeerDependencies:
       - supports-color
@@ -4729,7 +4731,7 @@ snapshots:
   '@img/sharp-win32-x64@0.35.5':
     optional: true
 
-  '@isaacs/nonrecursive-glob-match@1.0.3': {}
+  '@isaacs/nonrecursive-glob-match@1.1.0': {}
 
   '@jridgewell/gen-mapping@0.3.13':
     dependencies:
@@ -5730,7 +5732,7 @@ snapshots:
       '@solana/functional': 7.1.1(typescript@5.9.3)
       '@solana/rpc-subscriptions-spec': 7.1.1(typescript@5.9.3)
       '@solana/subscribable': 7.1.1(typescript@5.9.3)
-      ws: 8.21.3(bufferutil@4.1.0)(utf-8-validate@5.0.10)
+      ws: 8.23.0(bufferutil@4.1.0)(utf-8-validate@5.0.10)
     optionalDependencies:
       typescript: 5.9.3
     transitivePeerDependencies:
@@ -5743,7 +5745,7 @@ snapshots:
       '@solana/functional': 8.3.0(typescript@5.9.3)
       '@solana/rpc-subscriptions-spec': 8.3.0(typescript@5.9.3)
       '@solana/subscribable': 8.3.0(typescript@5.9.3)
-      ws: 8.21.3(bufferutil@4.1.0)(utf-8-validate@5.0.10)
+      ws: 8.23.0(bufferutil@4.1.0)(utf-8-validate@5.0.10)
     optionalDependencies:
       typescript: 5.9.3
     transitivePeerDependencies:
@@ -6456,7 +6458,7 @@ snapshots:
       '@typescript-eslint/types': 8.70.0
       '@typescript-eslint/visitor-keys': 8.70.0
       debug: 4.4.3
-      minimatch: 11.0.4(patch_hash=a883a9c9dfbf156bb1a37cb920c8054bc4b50191736187561e28e01903003046)
+      minimatch: 11.0.8(patch_hash=a3c1fa73e198ea9f09ae9e2c7fa28e4117f2b96afc0609a668e96a2b222df090)
       semver: 7.8.5
       tinyglobby: 0.2.17
       ts-api-utils: 2.5.0(typescript@5.9.3)
@@ -7197,7 +7199,7 @@ snapshots:
       hasown: 2.0.4
       is-core-module: 2.17.0
       is-glob: 4.0.3
-      minimatch: 11.0.4(patch_hash=a883a9c9dfbf156bb1a37cb920c8054bc4b50191736187561e28e01903003046)
+      minimatch: 11.0.8(patch_hash=a3c1fa73e198ea9f09ae9e2c7fa28e4117f2b96afc0609a668e96a2b222df090)
       object.fromentries: 2.0.8
       object.groupby: 1.0.3
       object.values: 1.2.1
@@ -7225,7 +7227,7 @@ snapshots:
       hasown: 2.0.4
       jsx-ast-utils: 3.3.5
       language-tags: 1.0.9
-      minimatch: 11.0.4(patch_hash=a883a9c9dfbf156bb1a37cb920c8054bc4b50191736187561e28e01903003046)
+      minimatch: 11.0.8(patch_hash=a3c1fa73e198ea9f09ae9e2c7fa28e4117f2b96afc0609a668e96a2b222df090)
       object.fromentries: 2.0.8
       safe-regex-test: 1.1.0
       string.prototype.includes: 2.0.1
@@ -7253,7 +7255,7 @@ snapshots:
       estraverse: 5.3.0
       hasown: 2.0.4
       jsx-ast-utils: 3.3.5
-      minimatch: 11.0.4(patch_hash=a883a9c9dfbf156bb1a37cb920c8054bc4b50191736187561e28e01903003046)
+      minimatch: 11.0.8(patch_hash=a3c1fa73e198ea9f09ae9e2c7fa28e4117f2b96afc0609a668e96a2b222df090)
       object.entries: 1.1.9
       object.fromentries: 2.0.8
       object.values: 1.2.1
@@ -7307,7 +7309,7 @@ snapshots:
       is-glob: 4.0.3
       json-stable-stringify-without-jsonify: 1.0.1
       lodash.merge: 4.6.2
-      minimatch: 11.0.4(patch_hash=a883a9c9dfbf156bb1a37cb920c8054bc4b50191736187561e28e01903003046)
+      minimatch: 11.0.8(patch_hash=a3c1fa73e198ea9f09ae9e2c7fa28e4117f2b96afc0609a668e96a2b222df090)
       natural-compare: 1.4.0
       optionator: 0.9.4
     optionalDependencies:
@@ -7671,9 +7673,9 @@ snapshots:
 
   isexe@2.0.0: {}
 
-  isomorphic-ws@4.0.1(ws@7.5.13(bufferutil@4.1.0)(utf-8-validate@5.0.10)):
+  isomorphic-ws@4.0.1(ws@7.5.14(bufferutil@4.1.0)(utf-8-validate@5.0.10)):
     dependencies:
-      ws: 7.5.13(bufferutil@4.1.0)(utf-8-validate@5.0.10)
+      ws: 7.5.14(bufferutil@4.1.0)(utf-8-validate@5.0.10)
 
   iterator.prototype@1.1.5:
     dependencies:
@@ -7699,9 +7701,9 @@ snapshots:
       commander: 2.20.3
       delay: 5.0.0
       es6-promisify: 5.0.0
-      isomorphic-ws: 4.0.1(ws@7.5.13(bufferutil@4.1.0)(utf-8-validate@5.0.10))
+      isomorphic-ws: 4.0.1(ws@7.5.14(bufferutil@4.1.0)(utf-8-validate@5.0.10))
       json-stringify-safe: 5.0.1
-      ws: 7.5.13(bufferutil@4.1.0)(utf-8-validate@5.0.10)
+      ws: 7.5.14(bufferutil@4.1.0)(utf-8-validate@5.0.10)
     transitivePeerDependencies:
       - bufferutil
       - utf-8-validate
@@ -7924,9 +7926,9 @@ snapshots:
 
   min-indent@1.0.1: {}
 
-  minimatch@11.0.4(patch_hash=a883a9c9dfbf156bb1a37cb920c8054bc4b50191736187561e28e01903003046):
+  minimatch@11.0.8(patch_hash=a3c1fa73e198ea9f09ae9e2c7fa28e4117f2b96afc0609a668e96a2b222df090):
     dependencies:
-      '@isaacs/nonrecursive-glob-match': 1.0.3
+      '@isaacs/nonrecursive-glob-match': 1.1.0
       brace-expansion: 5.0.12
 
   minimist@1.2.8: {}
@@ -8252,7 +8254,7 @@ snapshots:
       buffer: 6.0.3
       eventemitter3: 5.0.4
       uuid: 11.1.1
-      ws: 8.21.3(bufferutil@4.1.0)(utf-8-validate@5.0.10)
+      ws: 8.23.0(bufferutil@4.1.0)(utf-8-validate@5.0.10)
     optionalDependencies:
       bufferutil: 4.1.0
       utf-8-validate: 5.0.10
@@ -8772,12 +8774,12 @@ snapshots:
       string-width: 4.2.3
       strip-ansi: 6.0.1
 
-  ws@7.5.13(bufferutil@4.1.0)(utf-8-validate@5.0.10):
+  ws@7.5.14(bufferutil@4.1.0)(utf-8-validate@5.0.10):
     optionalDependencies:
       bufferutil: 4.1.0
       utf-8-validate: 5.0.10
 
-  ws@8.21.3(bufferutil@4.1.0)(utf-8-validate@5.0.10):
+  ws@8.23.0(bufferutil@4.1.0)(utf-8-validate@5.0.10):
     optionalDependencies:
       bufferutil: 4.1.0
       utf-8-validate: 5.0.10

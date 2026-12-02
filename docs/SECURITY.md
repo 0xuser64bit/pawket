@@ -218,8 +218,10 @@ are off; phone transfers exclude WebView storage. See `ANDROID.md`.
 - `bigint-buffer` remains a transitive dependency with a local patch removing
   the native addon. Dependency scanners may still flag its version. MWA session
   behavior also relies on local patches; keep the regression tests when upgrading.
-- Minimatch is pinned by `pnpm-workspace.yaml` to an upstream release fixing
-  [GHSA-g3hv-75wg-m249](https://github.com/advisories/GHSA-g3hv-75wg-m249).
+- Minimatch is pinned by `pnpm-workspace.yaml` to 11.0.8, fixing
+  [GHSA-g3hv-75wg-m249](https://github.com/advisories/GHSA-g3hv-75wg-m249),
+  [GHSA-cf2h-pxjq-68xw](https://github.com/advisories/GHSA-cf2h-pxjq-68xw)
+  and the two 2026 pattern-cache advisories in the same feed.
   Its local patch restores the callable CommonJS export required by ESLint 9
   and its plugins, without changing upstream matching logic or ESM exports.
   The override crosses those consumers' declared major-version ranges.
@@ -229,6 +231,15 @@ are off; phone transfers exclude WebView storage. See `ANDROID.md`.
   still needs it when configured with `allow` or `forbid`. Recheck compatibility
   before enabling that rule. Remove the patch and update its callable-export
   assertions when those consumers no longer need the legacy interface.
+  11.0.8 refuses an optimization-level-two amplification pattern with a
+  `RangeError` instead of returning unbounded globs; the guard test accepts
+  either refusal or a bounded result.
+- `ws` is overridden to 7.5.14 and 8.23.0 for
+  [GHSA-37g9-w4hg-h9qr](https://github.com/advisories/GHSA-37g9-w4hg-h9qr).
+  The 7.x line arrives through `@solana/web3.js` → `jayson`; the 8.x line
+  through Solana Kit's websocket channel and the mobile wallet adapter. It is
+  transport code, not a program dependency, but both lines are patched rather
+  than excepted.
 - `braces` arrives through ESLint's file-pattern tooling and has a published
   stack-exhaustion advisory recorded in the dependency-audit exceptions. It
   does not handle player requests. Treat lint input as repository code;
